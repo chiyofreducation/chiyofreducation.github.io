@@ -1269,6 +1269,13 @@ h1,.ex .ex-h h2{text-wrap:balance}
 <style>.phr.nb{font-size:clamp(1.2rem,6.4vw,2.1rem)}.phr.nb .mot.fente{min-width:clamp(14px,5vw,22px)}.phr.nb .mot{padding:0 2px!important}</style>
 <style>.tri-cols:not(.trois){grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:380px){.tri-titre{font-size:.82rem!important;padding:8px 3px!important}}</style>
 <style>.frac .fsl{display:none}</style>
+
+/* nouvelle question (4/12) : elle apparaît en douceur et se signale */
+.zone-etape.nouvelle{animation:arrivee .45s ease-out}
+@keyframes arrivee{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.q-t.q-nouvelle{animation:signal 1.8s ease-out;border-radius:10px}
+@keyframes signal{0%,35%{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 22%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){.zone-etape.nouvelle,.q-t.q-nouvelle{animation:none}.q-t.q-nouvelle{outline:3px solid var(--gold);outline-offset:4px}}
 <style id="jeu">
 /* ===== Habillage « jeu » : progression, retours vivants, relief. La phrase reste au centre, sur fond calme. ===== */
 :root{--j-a:#8250df;--j-b:#1f6feb;--j-or:#f2b705}
@@ -1860,6 +1867,11 @@ function suite(secIdx, box, etapes, opts = {}) {
       cont.hidden = false; cont.focus({ preventScroll: true });
     });
     placerCarte();
+    if (n > 0) {   // nouvelle question (4/12) : on la montre, on la signale et Hélène la lit
+      const q0 = zone.querySelector(".q-t"); if (q0) { q0.classList.remove("q-nouvelle"); void q0.offsetWidth; q0.classList.add("q-nouvelle"); }
+      try { pastilles.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+      const aLire = zone.__items ? zone.__items() : []; dire(aLire.length ? aLire : (cons ? [{ k: "", c: cons }] : []));   // sans question propre : la consigne
+    }
   };
   cont.onclick = () => { arreterLecture(); n++; poser(); };
   poser();
@@ -1906,7 +1918,7 @@ function etapeChoix(item) {
       };
       grille.append(b); return b;
     });
-    const lecture = () => [...(q ? [{ k: item.kq || "", c: q }] : []), ...bs.filter(x => !x.disabled).map(x => ({ k: x._o.k || "", c: x._tx }))];
+    const lecture = () => [...(item.avant ? item.avant() : []), ...(q ? [{ k: item.kq || "", c: q }] : []), ...bs.filter(x => !x.disabled).map(x => ({ k: x._o.k || "", c: x._tx }))];
     if (q) parlant(q, lecture);
     zone.__lire = (o) => dire([...(zone.querySelector(".carte-phr .phr") && item.phrase ? [{ k: "", c: zone.querySelector(".carte-phr .phr") }] : []), ...lecture()], o);
     zone.__items = lecture;
@@ -2358,7 +2370,12 @@ function avisEl(avis) {
   return box;
 }
 function etapeAvis(avis, item) {
-  return (zone, fini) => { zone.append(avisEl(avis)); etapeChoix(item)(zone, fini); };
+  return (zone, fini) => {
+    const box = avisEl(avis); zone.append(box);
+    // les avis sont lus avant la question et les propositions (4/12)
+    item.avant = () => [...box.querySelectorAll(".avis")].map(b => ({ k: "", c: [b.querySelector(".avis-nom"), b.querySelector(".avis-txt")] }));
+    etapeChoix(item)(zone, fini);
+  };
 }
 /* Deux étapes : « Qui a raison ? » (deux noms, 1 essai) puis « Pourquoi ? » (3 propositions) */
 function quiARaison(avis, bon, e1, pourquoi) {
