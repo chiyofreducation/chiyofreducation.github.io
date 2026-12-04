@@ -1147,6 +1147,9 @@ h1,.ex .ex-h h2{text-wrap:balance}
 .phr.nb .esp{display:inline-block;width:.35em}
 .phr.nb .virg{font-weight:800}
 .phr.nb .mot.mille{color:var(--c-epi);background:var(--c-epi-bg)}
+.phr.nb .mot.millions{color:var(--c-mil);background:var(--c-mil-bg)}
+:root{--c-mil:#a3245e;--c-mil-bg:rgba(163,36,94,.10)}
+:root[data-theme="dark"]{--c-mil:#f48fb1;--c-mil-bg:rgba(244,143,177,.15)}
 .phr.nb .mot.simples{color:var(--c-cdn);background:var(--c-cdn-bg)}
 .phr.nb .mot.right{color:var(--ok)}
 /* pièces */
@@ -1269,13 +1272,14 @@ h1,.ex .ex-h h2{text-wrap:balance}
 <style>.phr.nb{font-size:clamp(1.2rem,6.4vw,2.1rem)}.phr.nb .mot.fente{min-width:clamp(14px,5vw,22px)}.phr.nb .mot{padding:0 2px!important}</style>
 <style>.tri-cols:not(.trois){grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:380px){.tri-titre{font-size:.82rem!important;padding:8px 3px!important}}</style>
 <style>.frac .fsl{display:none}</style>
-
+<style>
 /* nouvelle question (4/12) : elle apparaît en douceur et se signale */
 .zone-etape.nouvelle{animation:arrivee .45s ease-out}
 @keyframes arrivee{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .q-t.q-nouvelle{animation:signal 1.8s ease-out;border-radius:10px}
 @keyframes signal{0%,35%{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 22%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
-@media (prefers-reduced-motion:reduce){.zone-etape.nouvelle,.q-t.q-nouvelle{animation:none}.q-t.q-nouvelle{outline:3px solid var(--gold);outline-offset:4px}}
+@media (prefers-reduced-motion:reduce){.zone-etape.nouvelle,.q-t.q-nouvelle{animation:none}.q-t.q-nouvelle{outline:3px solid var(--gold);outline-offset:4px}}</style>
+<style>.phr.nb.long{font-size:clamp(1rem,4.8vw,2.1rem)!important}.phr.nb.long .mot{padding:0 1px!important;min-width:.75em}.phr.nb.long .mot.fente{min-width:clamp(12px,4vw,22px)!important}.phr.nb.long .mot.fente.espace{min-width:clamp(14px,4vw,30px)!important}</style>
 <style id="jeu">
 /* ===== Habillage « jeu » : progression, retours vivants, relief. La phrase reste au centre, sur fond calme. ===== */
 :root{--j-a:#8250df;--j-b:#1f6feb;--j-or:#f2b705}
@@ -2321,7 +2325,7 @@ function NBR(s, o = {}) {
 /* Carte de jetons ; cls = classe de la ligne (nb, pieces, droite, tableau) */
 function carteJ(toks, cls, plus = {}) {
   const c = carte(Object.assign({ phrase: toks.map(t => [t[0], t[1]]) }, plus));
-  c._ph.classList.add(cls); c.classList.add("carte-" + cls); c._ph.style.setProperty("--n", toks.length);
+  c._ph.classList.add(cls); c.classList.add("carte-" + cls); if (cls === "nb" && toks.length > 14) c._ph.classList.add("long"); c._ph.style.setProperty("--n", toks.length);
   toks.forEach((t, i) => { if (t[2]) t[2].split(" ").forEach(k => c._ph._spans[i].classList.add(k)); });
   if (plus.label) { c._ph.setAttribute("aria-label", plus.label); c._ph.setAttribute("role", "group"); }
   c._ph._spans.forEach((x, i) => {
