@@ -1280,6 +1280,17 @@ h1,.ex .ex-h h2{text-wrap:balance}
 @keyframes signal{0%,35%{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--gold) 22%,transparent)}100%{background:transparent;box-shadow:0 0 0 6px transparent}}
 @media (prefers-reduced-motion:reduce){.zone-etape.nouvelle,.q-t.q-nouvelle{animation:none}.q-t.q-nouvelle{outline:3px solid var(--gold);outline-offset:4px}}</style>
 <style>.phr.nb.long{font-size:clamp(1rem,4.8vw,2.1rem)!important}.phr.nb.long .mot{padding:0 1px!important;min-width:.75em}.phr.nb.long .mot.fente{min-width:clamp(12px,4vw,22px)!important}.phr.nb.long .mot.fente.espace{min-width:clamp(14px,4vw,30px)!important}</style>
+<style>
+:root{--laiton:#e0b456;--laiton-bord:#8c641e}
+.phr.pieces .mot.piece.masse{border-radius:9px 9px 7px 7px!important;background:var(--laiton);border-color:var(--laiton-bord);color:#3a2a08;position:relative;margin-top:10px}
+.phr.pieces .mot.piece.masse::before{content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:42%;height:11px;border-radius:50% 50% 2px 2px;background:var(--laiton);border:2px solid var(--laiton-bord);border-bottom:0}
+.phr.pieces .mot.masse.kg{width:64px;height:62px;min-height:62px!important;font-size:.9rem}
+.phr.pieces .mot.masse.g100{width:52px;height:48px;min-height:48px!important;font-size:.78rem}
+.phr.pieces .mot.masse.g10{width:46px;height:44px;min-height:44px!important;font-size:.74rem}
+.phr.pieces .mot.masse.g1{width:44px;height:44px;min-height:44px!important;font-size:.72rem}
+.m-masse{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-weight:800;color:#3a2a08;background:var(--laiton);border:2px solid var(--laiton-bord);margin:0 2px}
+.m-kg{width:50px;height:46px;font-size:.78rem}.m-g100{width:40px;height:36px;font-size:.62rem}.m-g10{width:32px;height:30px;font-size:.55rem}.m-g1{width:26px;height:26px;font-size:.5rem}
+</style>
 <style id="jeu">
 /* ===== Habillage « jeu » : progression, retours vivants, relief. La phrase reste au centre, sur fond calme. ===== */
 :root{--j-a:#8250df;--j-b:#1f6feb;--j-or:#f2b705}
@@ -2345,7 +2356,13 @@ function etapeToucherJ(c, item) {
   };
 }
 /* Pièces : {e1: 2, c10: 4, c1: 5} -> jetons ; chaque pièce touchable */
-const NOMS_P = { e1: "1 €", c10: "10 c", c1: "1 c", e2: "2 €" };
+const NOMS_P = { e1: "1 €", c10: "10 c", c1: "1 c", e2: "2 €", kg: "1\u00a0kg", g100: "100\u00a0g", g10: "10\u00a0g", g1: "1\u00a0g" };
+/* Masses marquées (EP2B) : {kg: 2, g100: 3, g10: 4, g1: 6} -> masses touchables */
+function MASSES(compte) {
+  const out = [];
+  Object.entries(compte).forEach(([k, n], j) => { if (j && n && out.length) out.push(["\u00a0", "", "saut"]); for (let i = 0; i < n; i++) out.push([NOMS_P[k], "", "piece masse " + k]); });
+  return out;
+}
 function PIECES(compte) {
   const out = [];
   Object.entries(compte).forEach(([k, n], j) => { if (j && n) out.push(["\u00a0", "", "saut"]); for (let i = 0; i < n; i++) out.push([NOMS_P[k], "", "piece " + k]); });
@@ -2360,7 +2377,7 @@ function DROITE(a, b, pas = 1) {
 }
 const idxV = (toks, v) => toks.findIndex(t => t[0] === String(v).replace(".", ","));
 /* Ligne de titres de colonnes du tableau, touchable */
-const COLS = { cm: "centaines de milliers", dm: "dizaines de milliers", m: "milliers", c: "centaines", d: "dizaines", u: "unités", di: "dixièmes", ce: "centièmes" };
+const COLS = { cm: "centaines de milliers", dm: "dizaines de milliers", m: "milliers", c: "centaines", d: "dizaines", u: "unités", di: "dixièmes", ce: "centièmes", mi: "millièmes" };
 /* Indices utiles dans un nombre écrit avec NB */
 const CH = toks => idxDe(toks, "chiffre");
 const FENTE = (toks, k) => toks.findIndex((t, i) => (t[2] || "").includes("fente") && CH(toks.slice(0, i)).length === k);
@@ -2393,6 +2410,8 @@ function quiARaison(avis, bon, e1, pourquoi) {
 const MAT = {
   e1: { nom: "pièce de 1 €", cls: "m-piece m-e1", t: "1 €" }, c10: { nom: "pièce de 10 c", cls: "m-piece m-c10", t: "10 c" }, c1: { nom: "pièce de 1 c", cls: "m-piece m-c1", t: "" },
   u: { nom: "unité", cls: "m-u", t: "1" }, d: { nom: "dixième", cls: "m-d", t: "" }, ce: { nom: "centième", cls: "m-ce", t: "" },
+  kg: { nom: "masse de 1 kg", cls: "m-masse m-kg", t: "1 kg" }, g100: { nom: "masse de 100 g", cls: "m-masse m-g100", t: "100 g" },
+  g10: { nom: "masse de 10 g", cls: "m-masse m-g10", t: "10 g" }, g1: { nom: "masse de 1 g", cls: "m-masse m-g1", t: "1 g" },
 };
 function materielEl(etat, ordre) {
   const box = el("div", "materiel");
@@ -2528,10 +2547,10 @@ function etapePlacer(item) {
 
 /* ---------- Nombre dans le tableau : chaque chiffre dans sa colonne (titre c, d, u, dixièmes, centièmes), groupes colorés ----------
    carteTab("384400") ; carteTab("2,45") ; le chiffre est touchable */
-const ABR = { cm: "c", dm: "d", m: "u", c: "c", d: "d", u: "u", di: "dixièmes", ce: "centièmes" };
+const ABR = { cm: "c", dm: "d", m: "u", c: "c", d: "d", u: "u", di: "dixièmes", ce: "centièmes", mi: "millièmes" };
 function carteTab(s, plus = {}) {
   const [ent, dec = ""] = s.replace(/\s/g, "").split(",");
-  const colsEnt = ["cm", "dm", "m", "c", "d", "u"].slice(6 - ent.length), colsDec = ["di", "ce"].slice(0, dec.length);
+  const colsEnt = ["cm", "dm", "m", "c", "d", "u"].slice(6 - ent.length), colsDec = ["di", "ce", "mi"].slice(0, dec.length);
   const toks = [...ent].map((ch, i) => [ch, i ? "c" : "", "chiffre cell col-" + colsEnt[i] + (i < ent.length - 3 ? " g-mille" : " g-simples")]);
   if (dec) { toks.push([",", "p", "virg"]); [...dec].forEach((ch, i) => toks.push([ch, "c", "chiffre cell col-" + colsDec[i] + " g-dec"])); }
   const c = carteJ(toks, "nbtab", Object.assign({ label: "Le nombre " + s + " dans le tableau" }, plus));
@@ -2548,7 +2567,7 @@ const IDX = (c, k) => c._toks.map((t, i) => (t[2] || "").includes("chiffre") ? i
 function carteTabs(nombres, plus = {}) {
   const parts = nombres.map(s => s.replace(/\s/g, "").split(","));
   const nE = Math.max(...parts.map(p => p[0].length)), nD = Math.max(...parts.map(p => (p[1] || "").length));
-  const colsEnt = ["cm", "dm", "m", "c", "d", "u"].slice(6 - nE), colsDec = ["di", "ce"].slice(0, nD);
+  const colsEnt = ["cm", "dm", "m", "c", "d", "u"].slice(6 - nE), colsDec = ["di", "ce", "mi"].slice(0, nD);
   const toks = [], rangs = [], labels = [];
   parts.forEach(([ent, dec = ""], r) => {
     if (r) toks.push([" ", "", "saut"]);
