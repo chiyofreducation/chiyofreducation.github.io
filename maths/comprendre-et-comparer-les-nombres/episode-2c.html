@@ -2638,7 +2638,7 @@ function build2() {
 
 /* ---------- 3. Trier : entre 3,6 et 3,7, ou pas ---------- */
 function build3() {
-  suite(2, $("#b3"), [etapeTrier({ colonnes: ["entre 3,6 et 3,7", "pas entre"],
+  suite(2, $("#b3"), [etapeTrier({ colonnes: ["entre 3,6 et\u00a03,7", "pas entre"],
     cartes: [
       { t: "3,65", col: 0, e: { t: "3,6, c’est 3,60 ; 3,7, c’est 3,70. 3,60 < 3,65 < 3,70." } },
       { t: "3,56", col: 1, e: { t: "3,56 a 5 dixièmes : il est plus petit que 3,6. Il n’est pas entre 3,6 et 3,7." } },
@@ -2669,12 +2669,12 @@ function build4() {
 
 /* ---------- 5. Relier chaque nombre à son encadrement au centième ---------- */
 function build5() {
-  const P = [["6,284", "entre 6,28 et 6,29", "Je garde 6,28, puis j’ajoute un centième : 6,29."],
-             ["0,517", "entre 0,51 et 0,52", "Je garde 0,51, puis j’ajoute un centième : 0,52."],
-             ["7,136", "entre 7,13 et 7,14", "Je garde 7,13, puis j’ajoute un centième : 7,14."]];
+  const P = [["6,284", "entre 6,28 et\u00a06,29", "Je garde 6,28, puis j’ajoute un centième : 6,29."],
+             ["0,517", "entre 0,51 et\u00a00,52", "Je garde 0,51, puis j’ajoute un centième : 0,52."],
+             ["7,136", "entre 7,13 et\u00a07,14", "Je garde 7,13, puis j’ajoute un centième : 7,14."]];
   suite(4, $("#b5"), [etapeRelier({ q: null,
     paires: P.map(([g, d, e]) => ({ g, d, indice: "Garde les chiffres jusqu’aux centièmes, puis ajoute un centième.", e: { t: e } })),
-    intrus: ["entre 6,2 et 6,3"] })]);
+    intrus: ["entre 6,2 et\u00a06,3"] })]);
 }
 
 /* ---------- 6. Rappels de l’EP2B et de l’EP1G ---------- */
