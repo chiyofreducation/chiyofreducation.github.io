@@ -1819,6 +1819,17 @@ function carte(item) {
 /* Quand les mots sont des réponses à toucher, toucher un mot ne relit pas la phrase (27/11) : c'est la consigne qui la lit ;
    la phrase se relit au toucher une fois l'étape finie. */
 
+/* 12/12 : un élément dont le parent a déjà été découpé en mots (avis « Hayato dit : … ») gardait une liste vide :
+   ses mots ne se surlignaient pas. On reprend alors les mots déjà en place. */
+mots = (o => function (cible) {
+  if (!cible) return [];
+  const r = o(cible);
+  if (r.length) return r;
+  const ex = [...cible.querySelectorAll(".w")];
+  if (ex.length) cible._mots = ex;
+  return ex;
+})(mots);
+
 /* Les textes fixes sont découpés en mots dès leur affichage (et non au début de la lecture) :
    rien ne change dans la page quand la voix passe d'un texte à l'autre. Les textes qui changent (état, compteur, comparaison) sont exclus. */
 const decouperTot = x => { if (x && x.nodeType === 1 && !x.matches(".flash-n, .compteur, #compare, .fb, #score, #bravo-txt")) { try { mots(x); } catch (e) {} } };
