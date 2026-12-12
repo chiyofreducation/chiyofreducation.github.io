@@ -3498,11 +3498,13 @@ $("#again").onclick = () => { arreterLecture(); reset(); window.scrollTo(0, 0); 
       const remp = a / ((m[11] - m[10] + 1) * (m[13] - m[12] + 1));
       desc.push([c, a, h1, Math.sqrt(h2), Math.cbrt(h3), Math.cbrt(h4), remp]);
     }
+    // 12/12 (EP3E) : une activité peut resserrer l'écart de taille toléré (feuilles de laurier ≠ petites plumes)
+    const R2 = typeof JUM_R2 !== "undefined" ? JUM_R2 : 2;
     for (let i = 0; i < desc.length; i++) for (let j = i + 1; j < desc.length; j++) {
       const A = desc[i], Bd = desc[j], r = A[1] / Bd[1]; if (r > 6 || r < 1 / 6) continue;
       const d = Math.abs(A[2] - Bd[2]) / A[2] + Math.abs(A[3] - Bd[3]) / (A[2]) + Math.abs(A[4] - Bd[4]) / A[2] + Math.abs(A[5] - Bd[5]) / A[2];
       const dr = Math.abs(A[6] - Bd[6]);
-      if ((d < 0.10 && dr < 0.045) || (d < 0.25 && dr < 0.03 && r > 1 / 2 && r < 2)) par[racine(Bd[0])] = racine(A[0]);   // 12/12 : motifs dessinés à la main (étincelles) un peu différents
+      if ((d < 0.10 && dr < 0.045) || (d < 0.25 && dr < 0.03 && r > 1 / R2 && r < R2)) par[racine(Bd[0])] = racine(A[0]);   // 12/12 : motifs dessinés à la main (étincelles) un peu différents
     }
     const groupes = new Map();
     for (let c = 1; c <= n; c++) { const g = racine(c); if (!groupes.has(g)) groupes.set(g, []); groupes.get(g).push(c); }
