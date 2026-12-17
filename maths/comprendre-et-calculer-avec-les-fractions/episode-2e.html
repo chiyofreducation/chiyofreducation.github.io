@@ -3026,13 +3026,33 @@ const RETENIR = {
 };
 /* répartit n objets en k parts (comme le bouton « Distribuer ») et renvoie les objets des m premières parts */
 const PARTS_PRISES = (n, k, m) => [...Array(n).keys()].filter(i => i % k < m);
+/* Après « Distribuer », toucher un objet prend (ou rend) toute sa part ; juste = m parts entières (revue du 17/12) */
+function partsEntieres(c, k) {
+  let cascade = false;
+  c._items.forEach((it, i) => it.addEventListener("click", () => {
+    if (cascade || !c.classList.contains("distribue")) return;
+    const on = !it.classList.contains("sel"); cascade = true;
+    c._items.forEach((o, j) => { if (j !== i && j % k === i % k && o.classList.contains("sel") !== on) o.click(); });
+    cascade = false;
+    setTimeout(() => c.querySelectorAll(".boite").forEach(bx => bx.classList.toggle("prise", bx.children.length > 0 && [...bx.children].every(o => o.classList.contains("sel")))), 0);
+  }, true));
+}
+const PARTS_JUSTES = (c, n, k, m) => s => {
+  if (!c.classList.contains("distribue") || s.size !== n / k * m) return false;
+  const parts = new Set([...s].map(i => i % k));
+  return [...parts].every(j => [...Array(n).keys()].filter(i => i % k === j).every(i => s.has(i)));
+};
 
 /* ---------- 1. Découverte : distribuer, puis prendre des parts ---------- */
 function build1() {
-  const q = (n, type, nom, k, m, e) => etapeSelection({ q: "Touche « Distribuer », puis touche les " + m + "/" + k + " des " + n + " " + nom + ".", mode: "objets",
-    vis: () => { const c = collectionEl(n, type, { parts: k, court: true }); return { el: c, items: c._items }; },
-    juste: COMPTE(n / k * m), exemple: PARTS_PRISES(n, k, m), noms: ["objet touché", "objets touchés"],
+  const q = (n, type, nom, k, m, e) => { let juste = () => false, col = null; const base = etapeSelection({ q: "Touche « Distribuer », puis touche les " + m + "/" + k + " des " + n + " " + nom + ".", mode: "objets",
+    vis: () => { const c = collectionEl(n, type, { parts: k, court: true }); col = c; partsEntieres(c, k); juste = PARTS_JUSTES(c, n, k, m); return { el: c, items: c._items }; },
+    juste: s => juste(s), exemple: PARTS_PRISES(n, k, m), noms: ["objet touché", "objets touchés"],
     indice: "Le dénominateur dit le nombre de parts. Le numérateur dit combien de parts tu prends.", e: { t: e } });
+    /* Vérifier sans avoir distribué : les objets se rangent d'abord dans les parts (l'indice suit) */
+    return (zone, fini) => { base(zone, fini);
+      const v = zone.querySelector(".btn-verif"); v.addEventListener("click", () => { if (!col.classList.contains("distribue")) col._btn.click(); }, true);
+      const b0 = zone.__bon; zone.__bon = () => ({ click: () => { if (!col.classList.contains("distribue")) col._btn.click(); b0().click(); } }); }; };
   suite(0, $("#b1"), [
     q(15, "pierre", "pierres", 3, 2, "15 pierres en 3 parts : 5 dans chaque part. Je prends 2 parts : 10 pierres. Les 2/3 de 15, c’est 10."),
     q(8, "etoile", "étoiles", 4, 3, "8 étoiles en 4 parts : 2 dans chaque part. Je prends 3 parts : 6 étoiles. Les 3/4 de 8, c’est 6."),
@@ -3046,13 +3066,13 @@ function build2() {
     etapeChoix({ q: "Étape 1. Je calcule les 5/6 de 24 étoiles. En combien de parts faut-il partager ?",
       opts: [{ t: "6", bon: true }, { t: "5", bon: false }, { t: "24", bon: false }],
       indice: "Regarde le dénominateur.", e: { t: "Le dénominateur est 6 : je partage les 24 étoiles en 6 parts égales." } }),
-    etapeChoix({ q: "Étape 2. Les 5/6 de 24 étoiles : 24 ÷ 6 = …",
+    etapeChoix({ q: "Étape 2. Les 5/6 de 24 étoiles : 24\u00a0÷\u00a06\u00a0=\u00a0…",
       opts: [{ t: "4", bon: true }, { t: "3", bon: false }, { t: "6", bon: false }],
       indice: "6 × … = 24.", e: { t: "6 × 4 = 24 : il y a 4 étoiles dans chaque part." } }),
     etapeChoix({ q: "Étape 3. Les 5/6 de 24 étoiles : combien de parts faut-il prendre ?",
       opts: [{ t: "5", bon: true }, { t: "6", bon: false }, { t: "4", bon: false }],
       indice: "Regarde le numérateur.", e: { t: "Le numérateur est 5 : je prends 5 parts." } }),
-    etapeChoix({ q: "Étape 4. Les 5/6 de 24 étoiles : 5 × 4 = …",
+    etapeChoix({ q: "Étape 4. Les 5/6 de 24 étoiles : 5\u00a0×\u00a04\u00a0=\u00a0…",
       opts: [{ t: "20", bon: true }, { t: "9", bon: false }, { t: "24", bon: false }],
       indice: "5 parts de 4 étoiles.", e: { t: "5 × 4 = 20 : les 5/6 de 24 étoiles, c’est 20 étoiles." } }),
   ], { suivant: "Étape suivante",

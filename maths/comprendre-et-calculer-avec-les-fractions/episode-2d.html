@@ -1404,6 +1404,12 @@ h1,.ex .ex-h h2{text-wrap:balance}
 .tri-col .bande-svg{min-width:150px}
 @media (max-width:500px){.dd-lab{font-size:38px}.dd-nom{font-size:34px}}
 .frac .frac-sl{display:none !important}
+/* explication pas à pas dans l'activité (16/12) */
+.boite.prise{border:3px solid var(--gold);background:var(--surligne)}
+.explique{font-weight:600;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--chip)}
+.btn-action{display:block;margin:14px auto 0}
+.bp-t{font:700 28px var(--font,sans-serif);fill:var(--ink)}
+.bp.pris + .bp-t{fill:#fff}
 </style>
 
 <style id="jeu">
@@ -2003,7 +2009,7 @@ function suite(secIdx, box, etapes, opts = {}) {
     zone.__compte = 0; zone.__lire = null; zone.__items = null; zone.__poids = null; zone.__erreur = null;
     const placerCarte = () => { if (!opts.carte) return; const q = zone.querySelector(".q-t"); zone.insertBefore(opts.carte, q ? q.nextSibling : zone.firstChild); };
     etapes[n](zone, (p) => {
-      const poids = zone.__poids || 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
+      const poids = zone.__poids ?? 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
       cont.textContent = n === etapes.length - 1 ? "Terminer l’exercice" : (opts.suivant || "Question suivante");
       cont.hidden = false; cont.focus({ preventScroll: true });
     });
@@ -3035,7 +3041,7 @@ function build2() {
     etapeChoix({ q: "Étape 1. Je calcule 3 × 5/6. C’est…",
       opts: [{ t: "5/6 + 5/6 + 5/6", bon: true }, { t: "3/6 + 3/6 + 3/6", bon: false }, { t: "3/6 + 5/6", bon: false }],
       indice: "3 fois une fraction, c’est l’additionner 3 fois.", e: { t: "3 × 5/6, c’est 5/6 + 5/6 + 5/6." } }),
-    etapeChoix({ q: "Étape 2. Je multiplie le numérateur : 3 × 5 = …",
+    etapeChoix({ q: "Étape 2. Je multiplie le numérateur : 3\u00a0×\u00a05\u00a0=\u00a0…",
       opts: [{ t: "15", bon: true }, { t: "8", bon: false }, { t: "5", bon: false }],
       indice: "5 + 5 + 5.", e: { t: "3 × 5 = 15." } }),
     etapeChoix({ q: "Étape 3. Quel est le dénominateur du résultat ?",

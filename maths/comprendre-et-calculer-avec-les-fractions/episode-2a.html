@@ -1404,6 +1404,12 @@ h1,.ex .ex-h h2{text-wrap:balance}
 .tri-col .bande-svg{min-width:150px}
 @media (max-width:500px){.dd-lab{font-size:38px}.dd-nom{font-size:34px}}
 .frac .frac-sl{display:none !important}
+/* explication pas à pas dans l'activité (16/12) */
+.boite.prise{border:3px solid var(--gold);background:var(--surligne)}
+.explique{font-weight:600;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--chip)}
+.btn-action{display:block;margin:14px auto 0}
+.bp-t{font:700 28px var(--font,sans-serif);fill:var(--ink)}
+.bp.pris + .bp-t{fill:#fff}
 </style>
 
 <style id="jeu">
@@ -2003,7 +2009,7 @@ function suite(secIdx, box, etapes, opts = {}) {
     zone.__compte = 0; zone.__lire = null; zone.__items = null; zone.__poids = null; zone.__erreur = null;
     const placerCarte = () => { if (!opts.carte) return; const q = zone.querySelector(".q-t"); zone.insertBefore(opts.carte, q ? q.nextSibling : zone.firstChild); };
     etapes[n](zone, (p) => {
-      const poids = zone.__poids || 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
+      const poids = zone.__poids ?? 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
       cont.textContent = n === etapes.length - 1 ? "Terminer l’exercice" : (opts.suivant || "Question suivante");
       cont.hidden = false; cont.focus({ preventScroll: true });
     });
@@ -3036,7 +3042,7 @@ function build2() {
     etapeChoix({ q: "Étape 1. Je cherche 2/3 = ?/15. Par combien le dénominateur est-il multiplié ? 3 × … = 15",
       opts: [{ t: "5", bon: true }, { t: "12", bon: false }, { t: "45", bon: false }],
       indice: "Récite la table de 3 jusqu’à 15.", e: { t: "3 × 5 = 15 : le dénominateur est multiplié par 5." } }),
-    etapeChoix({ q: "Étape 2. Je multiplie le numérateur par le même nombre : 2 × 5 = …",
+    etapeChoix({ q: "Étape 2. Je multiplie le numérateur par le même nombre : 2\u00a0×\u00a05\u00a0=\u00a0…",
       opts: [{ t: "10", bon: true }, { t: "7", bon: false }, { t: "2", bon: false }],
       indice: "Multiplie, n’ajoute pas.", e: { t: "2 × 5 = 10." } }),
     etapeChoix({ q: "Étape 3. Quelle fraction égale 2/3 ?",
