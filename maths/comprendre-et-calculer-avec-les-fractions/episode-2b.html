@@ -1404,6 +1404,12 @@ h1,.ex .ex-h h2{text-wrap:balance}
 .tri-col .bande-svg{min-width:150px}
 @media (max-width:500px){.dd-lab{font-size:38px}.dd-nom{font-size:34px}}
 .frac .frac-sl{display:none !important}
+/* explication pas à pas dans l'activité (16/12) */
+.boite.prise{border:3px solid var(--gold);background:var(--surligne)}
+.explique{font-weight:600;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:var(--chip)}
+.btn-action{display:block;margin:14px auto 0}
+.bp-t{font:700 28px var(--font,sans-serif);fill:var(--ink)}
+.bp.pris + .bp-t{fill:#fff}
 </style>
 
 <style id="jeu">
@@ -2003,7 +2009,7 @@ function suite(secIdx, box, etapes, opts = {}) {
     zone.__compte = 0; zone.__lire = null; zone.__items = null; zone.__poids = null; zone.__erreur = null;
     const placerCarte = () => { if (!opts.carte) return; const q = zone.querySelector(".q-t"); zone.insertBefore(opts.carte, q ? q.nextSibling : zone.firstChild); };
     etapes[n](zone, (p) => {
-      const poids = zone.__poids || 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
+      const poids = zone.__poids ?? 1; pts += p; ps[n].classList.add(p === poids ? "done" : p > 0 ? "demi" : "rate");
       cont.textContent = n === etapes.length - 1 ? "Terminer l’exercice" : (opts.suivant || "Question suivante");
       cont.hidden = false; cont.focus({ preventScroll: true });
     });
@@ -3063,11 +3069,11 @@ function build3() {
 /* ---------- 4. Le piège : qui a raison ? ---------- */
 function build4() {
   suite(3, $("#b4"), [
-    ...quiARaison([["Noé", "4/7 > 2/3, car 7 est plus grand que 3."], ["Yuna", "4/7 < 2/3"]], "Yuna",
+    ...quiARaison([["Noé", "4/7 > 2/3, car 7 est plus grand que\u00a03."], ["Yuna", "4/7 < 2/3"]], "Yuna",
       "Yuna a raison : 4/7 < 2/3.",
-      { opts: [{ t: "4/7 = 12/21 et 2/3 = 14/21 : 12/21 < 14/21.", bon: true },
-               { t: "4/7 = 8/21 et 2/3 = 14/21 : 8/21 < 14/21.", bon: false },
-               { t: "4/7 = 18/21 et 2/3 = 20/21 : 18/21 < 20/21.", bon: false }],
+      { opts: [{ t: "4/7 = 12/21 et 2/3 = 14/21 : 12/21\u00a0<\u00a014/21.", bon: true },
+               { t: "4/7 = 8/21 et 2/3 = 14/21 : 8/21\u00a0<\u00a014/21.", bon: false },
+               { t: "4/7 = 18/21 et 2/3 = 20/21 : 18/21\u00a0<\u00a020/21.", bon: false }],
         indice: "Table de 7 : 7, 14, 21. Écris les deux fractions en vingt-et-unièmes.", e: { t: "21, c’est le premier multiple commun : 4/7 = 12/21 et 2/3 = 14/21. 12/21 < 14/21, donc 4/7 < 2/3." } }),
     ...quiARaison([["Noé", "4/5 < 5/6"], ["Yuna", "4/5 = 5/6, car il manque une part aux deux."]], "Noé",
       "Noé a raison : 4/5 < 5/6.",
