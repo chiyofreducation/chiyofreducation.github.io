@@ -1446,6 +1446,7 @@ h1,.ex .ex-h h2{text-wrap:balance}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-sujet:#a0ceff;--c-sujet-bg:#1c3451;--c-sujet-lab:#a0ceff;--c-sujet-labi:#1c3451;--c-verbe:#ffb29e;--c-verbe-bg:#4d261e;--c-verbe-lab:#ffb29e;--c-verbe-labi:#4d261e;--c-cod:#93dfa6;--c-cod-bg:#183b23;--c-cod-lab:#93dfa6;--c-cod-labi:#183b23;--c-coi:#feba7e;--c-coi-bg:#482b0e;--c-coi-lab:#feba7e;--c-coi-labi:#482b0e;--c-cc:#dab9ff;--c-cc-bg:#392b4c;--c-cc-lab:#dab9ff;--c-cc-labi:#392b4c;--c-attr:#ffacc3;--c-attr-bg:#4c2530;--c-attr-lab:#ffacc3;--c-attr-labi:#4c2530;--c-epi:#6ddfe9;--c-epi-bg:#003b40;--c-epi-lab:#6ddfe9;--c-epi-labi:#003b40;--c-cdn:#efbf9e;--c-cdn-bg:#4a2a11;--c-cdn-lab:#efbf9e;--c-cdn-labi:#4a2a11;--c-nom:#bfc9ed;--c-nom-bg:#2a314d;--c-nom-lab:#bfc9ed;--c-nom-labi:#2a314d}}
 :root[data-theme="dark"]{--c-sujet:#a0ceff;--c-sujet-bg:#1c3451;--c-sujet-lab:#a0ceff;--c-sujet-labi:#1c3451;--c-verbe:#ffb29e;--c-verbe-bg:#4d261e;--c-verbe-lab:#ffb29e;--c-verbe-labi:#4d261e;--c-cod:#93dfa6;--c-cod-bg:#183b23;--c-cod-lab:#93dfa6;--c-cod-labi:#183b23;--c-coi:#feba7e;--c-coi-bg:#482b0e;--c-coi-lab:#feba7e;--c-coi-labi:#482b0e;--c-cc:#dab9ff;--c-cc-bg:#392b4c;--c-cc-lab:#dab9ff;--c-cc-labi:#392b4c;--c-attr:#ffacc3;--c-attr-bg:#4c2530;--c-attr-lab:#ffacc3;--c-attr-labi:#4c2530;--c-epi:#6ddfe9;--c-epi-bg:#003b40;--c-epi-lab:#6ddfe9;--c-epi-labi:#003b40;--c-cdn:#efbf9e;--c-cdn-bg:#4a2a11;--c-cdn-lab:#efbf9e;--c-cdn-labi:#4a2a11;--c-nom:#bfc9ed;--c-nom-bg:#2a314d;--c-nom-lab:#bfc9ed;--c-nom-labi:#2a314d}
 </style>
+<style id="revue-css">.pastille{font-family:inherit;padding:0;cursor:pointer}.pastille:disabled{cursor:default;opacity:1}.pastille:not(:disabled):hover,.pastille:not(:disabled):focus-visible{transform:scale(1.1);outline:3px solid var(--gold);outline-offset:2px}.pastille.vue{outline:3px solid var(--gold);outline-offset:2px}.revue{margin:6px 0 14px;padding:12px;border:2px dashed var(--gold);border-radius:14px}.revue-t{font-weight:800;margin:0 0 8px}.revue-c .lecture{pointer-events:none}.revue-c .lecture > .q-t{margin-top:4px}.revue-btn{margin-top:10px}</style>
 </head>
 <body>
 <header class="top">
@@ -1857,8 +1858,8 @@ questionEnCours = sec => {
 /* ---------- Suite d'étapes : pastilles, « Question n sur N », bouton pour continuer ---------- */
 function suite(secIdx, box, etapes, opts = {}) {
   box.innerHTML = "";
-  const pastilles = el("div", "pastilles"); pastilles.setAttribute("aria-hidden", "true");
-  const ps = etapes.map((_, i) => { const p = el("span", "pastille", String(i + 1)); pastilles.append(p); return p; });
+  const pastilles = el("div", "pastilles"); pastilles.setAttribute("role", "group"); pastilles.setAttribute("aria-label", "Questions de l’exercice : touche une question faite pour la revoir");
+  const ps = etapes.map((_, i) => { const p = el("button", "pastille", String(i + 1)); p.type = "button"; p.disabled = true; p.setAttribute("aria-label", "Revoir la question " + (i + 1)); p.onclick = () => revoir(i); pastilles.append(p); return p; });
   if (etapes.length < 2) pastilles.hidden = true;   // une seule question : pas de pastille numérotée (27/11)
   const etat = el("p", "flash-n");
   const zone = el("div", "zone-etape");
@@ -1868,6 +1869,23 @@ function suite(secIdx, box, etapes, opts = {}) {
   // ordre de chaque exercice : titre discret, pastilles, puis une seule consigne en gras
   const cons = box.closest(".ex")?.querySelector(".consigne");
   if (cons && !cons.hidden) pastilles.after(cons);
+  // revenir en arrière (18/12) : une question faite se rouvre en lecture seule, avec la réponse et la correction
+  const hist = []; let enRevue = false, cachees = [];
+  const revue = el("div", "revue"); revue.hidden = true;
+  const revueT = el("p", "revue-t"), revueC = el("div", "revue-c"), revueB = el("button", "btn revue-btn", "Revenir à la question en cours"); revueB.type = "button";
+  revue.append(revueT, revueC, revueB); ((cons && !cons.hidden) ? cons : pastilles).after(revue);
+  function revoir(i) {
+    if (!hist[i]) return;
+    try { arreterLecture(); } catch (e) {}
+    if (!enRevue) { cachees = [etat, zone, cont].filter(x => !x.hidden); cachees.forEach(x => { x.hidden = true; }); enRevue = true; }
+    ps.forEach((p, j) => p.classList.toggle("vue", j === i));
+    revueT.textContent = "Question " + (i + 1) + " : ta réponse et la correction";
+    revueC.innerHTML = ""; revueC.append(hist[i].cloneNode(true));
+    revueB.textContent = n >= etapes.length ? "Fermer" : "Revenir à la question en cours";
+    revue.hidden = false; revueB.focus({ preventScroll: true });
+    try { revue.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+  }
+  revueB.onclick = () => { revue.hidden = true; enRevue = false; ps.forEach(p => p.classList.remove("vue")); cachees.forEach(x => { x.hidden = false; }); cachees = []; };
   parlant(etat, () => { const t = etat.querySelector(".regle-titre"); return t ? [{ k: "", c: t }, { k: "", c: [...etat.children].filter(x => x !== t) }] : [{ k: "", c: etat }]; });
   let n = 0, pts = 0;
   const poser = () => {
@@ -1913,7 +1931,14 @@ function suite(secIdx, box, etapes, opts = {}) {
       const aLire = zone.__items ? zone.__items() : []; dire(aLire.length ? aLire : (cons ? [{ k: "", c: cons }] : []));   // sans question propre : la consigne
     }
   };
-  cont.onclick = () => { arreterLecture(); n++; poser(); };
+  cont.onclick = () => {
+    arreterLecture();
+    const snap = zone.cloneNode(true); snap.className = "lecture";
+    snap.querySelectorAll("button,input,select,textarea").forEach(b => { b.disabled = true; b.tabIndex = -1; });
+    snap.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); snap.setAttribute("inert", "");
+    hist[n] = snap; ps[n].disabled = false;
+    n++; poser();
+  };
   poser();
 }
 
