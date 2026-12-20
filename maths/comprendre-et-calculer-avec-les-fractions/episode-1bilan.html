@@ -1216,7 +1216,7 @@ h1,.ex .ex-h h2{text-wrap:balance}
 /* fractions */
 .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:800}
 .frac .fn{border-bottom:2px solid currentColor;padding:0 .15em}
-.frac .fd{padding:0 .15em}
+.frac .fd{padding:0 .15em} .calc{white-space:nowrap}
 .ord-tuile{font-variant-numeric:tabular-nums}
 </style>
 <style id="maths-tab">
@@ -2723,8 +2723,10 @@ function etapePlacer(item) {
     const w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT); const nodes = [];
     while (w.nextNode()) if (RX.test(w.currentNode.nodeValue) && !w.currentNode.parentNode.closest(".frac, script, style")) nodes.push(w.currentNode);
     nodes.forEach(t => {
-      const parts = t.nodeValue.split(/(\d+\/\d+)/); const frag = document.createDocumentFragment();
-      parts.forEach(p => { const m = p.match(/^(\d+)\/(\d+)$/); frag.append(m ? frac(m[1], m[2]) : document.createTextNode(p)); });
+      const fracs = s => { const fr = document.createDocumentFragment(); s.split(/(\d+\/\d+)/).forEach(p => { const m = p.match(/^(\d+)\/(\d+)$/); fr.append(m ? frac(m[1], m[2]) : document.createTextNode(p)); }); return fr; };
+      // un calcul (fraction, signe, fraction…) passe à la ligne d'un seul bloc
+      const parts = t.nodeValue.split(/((?:\d+(?:[\/,]\d+)?)(?:[ \u00a0]*[=<>+\u2212×÷-][ \u00a0]*\d+(?:[\/,]\d+)?)+)/); const frag = document.createDocumentFragment();
+      parts.forEach((p, i) => { if (i % 2 === 1 && p.includes("/")) { const s = el("span", "calc"); s.append(fracs(p)); frag.append(s); } else frag.append(fracs(p)); });
       t.replaceWith(frag);
     });
   };
