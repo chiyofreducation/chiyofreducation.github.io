@@ -1574,16 +1574,6 @@ h1,.ex .ex-h h2{text-wrap:balance}
 .progress-in:has(.j-serie.on) .steps a + a{margin-left:3px}.progress-in:has(.j-serie.on) .steps a + a::before{width:3px}.progress-in:has(.j-serie.on) .steps a::after{left:-2px;right:-2px}
 .steps:has(a:nth-child(8)) a + a{margin-left:4px}.steps:has(a:nth-child(8)) a + a::before{width:4px}
 </style>
-<style id="regle-video">
-.rv{margin:4px 0 16px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--paper)}
-.rv-ligne{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.rv-btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 18px;border-radius:999px;border:0;background:var(--navy);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;white-space:nowrap}
-.rv-btn svg{width:22px;height:22px;fill:currentColor;flex:none}
-.rv-passer{min-height:48px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
-.rv video{display:block;width:100%;max-width:720px;margin:12px auto 0;border-radius:12px;background:#000;aspect-ratio:16/9}
-.rv-btn:focus-visible,.rv-passer:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.fin .rv{margin:12px 0}
-</style>
 </head>
 <body>
 <header class="top">
@@ -4042,54 +4032,5 @@ $("#again").onclick = () => { arreterLecture(); reset(); window.scrollTo(0, 0); 
 .jumeaux{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;font-size:.95rem;color:var(--ink);cursor:pointer;min-height:44px}
 .jumeaux input{width:22px;height:22px;accent-color:var(--gold)}
 </style>
-<script id="regle-video">
-(function () {
-  const SRC = "videos/regle-2d-multiplier-une-fraction-par-un-nombre-entier.mp4";
-  const ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
-  const videos = new Set();
-  function couperVoix() {
-    try { if (typeof arreterLecture === "function") arreterLecture(); } catch (e) {}
-    document.querySelectorAll("audio").forEach(a => { try { a.pause(); } catch (e) {} });
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-  }
-  // une voix de l'activité qui démarre met la vidéo en pause (jamais deux voix à la fois)
-  if (typeof window.dire === "function") {
-    const dire0 = window.dire;
-    window.dire = function () { videos.forEach(v => { try { v.pause(); } catch (e) {} }); return dire0.apply(this, arguments); };
-  }
-  function carte(texte, haut) {
-    const d = document.createElement("div"); d.className = "rv";
-    const l = document.createElement("div"); l.className = "rv-ligne";
-    const b = document.createElement("button"); b.type = "button"; b.className = "rv-btn"; b.innerHTML = ICONE + "<span></span>";
-    b.lastChild.textContent = texte; l.append(b);
-    let p = null;
-    if (haut) { p = document.createElement("button"); p.type = "button"; p.className = "rv-passer"; p.textContent = "Passer"; p.onclick = () => d.remove(); l.append(p); }
-    d.append(l);
-    b.onclick = () => {
-      let v = d.querySelector("video");
-      if (!v) {
-        v = document.createElement("video"); v.src = SRC; v.controls = true; v.playsInline = true; v.preload = "auto";
-        v.setAttribute("aria-label", "Vidéo : la règle en une minute"); d.append(v); videos.add(v);
-        v.addEventListener("play", couperVoix);
-        v.addEventListener("ended", () => {
-          if (!haut) return;
-          // vidéo finie : on la range et on revient à l'exercice
-          v.remove(); videos.delete(v); if (p) { p.remove(); p = null; }
-          b.lastChild.textContent = "Revoir la règle en vidéo";
-          const q = d.closest(".ex") || d;
-          q.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-      }
-      couperVoix(); v.currentTime = 0; v.play().catch(() => {});
-      v.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    };
-    return d;
-  }
-  const ex2 = document.querySelector("#ex2 .ex-h");
-  if (ex2) ex2.after(carte("La règle en 1\u00a0minute", true));
-  const ar = document.querySelector("#fin .a-retenir");
-  if (ar) ar.before(carte("Revoir la règle en vidéo", false));
-})();
-</script>
 </body>
 </html>
