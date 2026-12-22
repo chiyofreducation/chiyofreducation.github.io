@@ -2967,7 +2967,7 @@ function etapeAvisV(avis, item, vis) {
 function quiARaison(avis, bon, e1, pourquoi, vis) {
   const elle = ["Sakura", "Aiko", "Inès", "Yuna"].includes(bon);
   return [
-    etapeAvisV(avis, { q: "Qui a raison ?", opts: avis.map(([qui]) => ({ t: qui, bon: qui === bon })), e: { t: e1 } }, vis),
+    etapeAvisV(avis, { q: "Qui a raison ?", melange: false, opts: avis.map(([qui]) => ({ t: qui, bon: qui === bon })), e: { t: e1 } }, vis),
     etapeAvisV(avis, Object.assign({ q: "Pourquoi " + bon + " a-t-" + (elle ? "elle" : "il") + " raison ?" }, pourquoi), vis),
   ];
 }
