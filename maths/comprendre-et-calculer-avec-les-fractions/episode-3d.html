@@ -3297,7 +3297,7 @@ function showEnd() {
   const t = total();
   $("#score").innerHTML = ""; $("#score").append(document.createTextNode(fmt(t) + " "), el("small", null, "/ " + TOTAL));
   const det = $("#det"); det.innerHTML = "";
-  EX.forEach((e, i) => { const tr = el("tr"); tr.append(el("td", null, (i + 1) + ". " + e.nom), el("td", null, fmt(S.score[i]) + " / " + e.max)); det.append(tr); });
+  EX.forEach((e, i) => { const tr = el("tr"); tr.append(el("td", null, (i + 1) + ". " + e.nom), el("td", null, e.max ? fmt(S.score[i]) + " / " + e.max : (S.score[i] == null ? "À faire" : "Fait\u00a0✓"))); det.append(tr); });
   $("#exos").hidden = true; $("#fin").hidden = false;
   [...$("#steps").children].forEach(a => a.classList.remove("cur"));
   window.scrollTo({ top: 0 }); $("#fin").focus({ preventScroll: true });
