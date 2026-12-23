@@ -1,6 +1,6 @@
 # Chiyo
 
-Vidéos et activités interactives pour apprendre, du collège et au-delà.
+Vidéos et activités interactives pour apprendre, du CM1 à la 3e.
 
 - Site : https://chiyofreducation.github.io/
 - Chaîne YouTube : https://www.youtube.com/@ChiyoFrEducation
