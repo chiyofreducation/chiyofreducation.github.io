@@ -923,6 +923,159 @@ body:has(#intro[hidden]) header.top .lien-yt{margin-top:6px}
 @media (max-width:520px){body:has(#intro[hidden]) header.top .top-in{padding:12px 14px}body:has(#intro[hidden]) header.top .kicker,body:has(#intro[hidden]) header.top h1{padding-inline:48px}body:has(#intro[hidden]) header.top .lien-yt{white-space:nowrap;font-size:.88rem;padding:6px 14px}}
 .lettre.sel{border-color:var(--gold)}
 </style>
+<style id="habillage-2026-12">
+/* ===== Habillage « jeu » : progression, retours vivants, relief. La phrase reste au centre, sur fond calme. ===== */
+:root{--j-a:#8250df;--j-b:#1f6feb;--j-or:#f2b705}
+/* chemin des exercices */
+.progress-in{gap:10px}
+.steps{gap:0;align-items:center;counter-reset:etape}
+.steps a{counter-increment:etape;flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper);border:2px solid var(--line);color:var(--muted);font-weight:900;font-size:.8rem;text-decoration:none;
+  transition:transform .25s,background .3s,border-color .3s;position:relative}
+.steps a + a{margin-left:18px}
+.steps a + a::before{content:"";position:absolute;right:100%;top:50%;width:18px;height:4px;margin-top:-2px;background:var(--line);border-radius:2px}
+.steps a.done{background:linear-gradient(135deg,var(--j-a),var(--j-b));border-color:transparent;color:#fff}
+.steps a.done + a::before{background:linear-gradient(90deg,var(--j-a),var(--j-b))}
+.steps a.cur{border-color:var(--j-a);color:var(--j-a);box-shadow:0 0 0 4px color-mix(in srgb,var(--j-a) 22%,transparent);animation:j-pouls 2s ease-in-out infinite}
+.steps a.done.cur{color:#fff}
+@keyframes j-pouls{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--j-a) 8%,transparent)}}
+.j-badge{flex:0 0 auto;width:38px;height:38px;border-radius:50%;margin-left:10px;position:relative;
+  background:var(--paper);border:2px dashed var(--line);display:grid;place-items:center;overflow:hidden}
+.j-badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.j-badge .fond{filter:grayscale(1);opacity:.15}
+.j-badge .coul{filter:contrast(1.5)}
+.j-badge .coul{-webkit-mask:conic-gradient(#000 calc(var(--rev,0)*1turn),transparent 0);mask:conic-gradient(#000 calc(var(--rev,0)*1turn),transparent 0)}
+.j-badge.plein{border:2px solid var(--j-or);box-shadow:0 0 14px color-mix(in srgb,var(--j-or) 60%,transparent)}
+.j-serie{display:none;white-space:nowrap;align-items:center;gap:3px;color:var(--j-or);font-weight:900;font-size:.95rem;opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+.j-serie.on{display:inline-flex;opacity:1;transform:scale(1)}
+.j-serie svg{width:16px;height:16px}
+.j-serie.pop{animation:j-pop .45s}
+@media (max-width:560px){.progress-in{padding:8px 12px;gap:8px}.steps a{width:26px;height:26px;font-size:.72rem}.steps a + a{margin-left:9px}.steps a + a::before{width:9px}.j-badge{width:32px;height:32px;margin-left:4px}#count,.who{display:none}.j-son{margin-left:auto}}
+/* cartes d'exercice en relief */
+.ex{border-radius:22px;border:1px solid var(--line);box-shadow:0 5px 0 var(--line),0 16px 34px rgba(30,20,60,.07);position:relative;overflow:hidden}
+.ex::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--j-a),var(--j-b),var(--j-or))}
+.ex.cur{animation:j-entre .45s cubic-bezier(.2,.8,.3,1)}
+@keyframes j-entre{from{opacity:0;transform:translateY(16px) scale(.98)}}
+.ex-h .num{background:linear-gradient(135deg,var(--j-a),var(--j-b));color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--j-a) 55%,#000)}
+.carte-phr{border-radius:16px;box-shadow:inset 0 0 0 1px var(--line),0 3px 0 var(--line)}
+/* boutons et propositions : touches de jeu qui s'enfoncent */
+.opt{border-bottom-width:5px;transition:transform .08s,border-color .15s,background .15s}
+.opt:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px}
+.btn{box-shadow:0 4px 0 color-mix(in srgb,var(--btn,var(--navy)) 55%,#000);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--btn,var(--navy)) 55%,#000)}
+.btn.suite-btn{animation:j-appel .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes j-appel{from{transform:scale(.85);opacity:0}}
+/* pastilles des questions : petites gemmes */
+.pastille{transition:transform .3s}
+.pastille.done,.pastille.demi{animation:j-pop .45s}
+.pastille.done{background:linear-gradient(135deg,var(--ok),color-mix(in srgb,var(--ok) 70%,#fff));box-shadow:0 2px 0 color-mix(in srgb,var(--ok) 60%,#000)}
+@keyframes j-pop{40%{transform:scale(1.3)}}
+/* retour avec Sakura */
+.fb.show{position:relative;padding-left:68px;min-height:62px;padding-top:12px;padding-bottom:12px;animation:j-fb .35s cubic-bezier(.2,.9,.3,1.2)}
+.fb .j-av{position:absolute;left:10px;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;box-shadow:0 0 0 3px var(--paper),0 0 0 5px currentColor;pointer-events:none}
+.fb.ok .j-av{animation:j-saute .6s}
+.fb.ko .j-av{animation:j-penche .6s}
+.fb.ko.j-tremble{animation:j-tremble .4s}
+@keyframes j-fb{from{opacity:0;transform:translateY(6px)}}
+@keyframes j-saute{30%{transform:translateY(-9px) scale(1.06)}60%{transform:translateY(0)}75%{transform:translateY(-3px)}}
+@keyframes j-penche{30%{transform:rotate(-10deg)}70%{transform:rotate(6deg)}}
+@keyframes j-tremble{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* gerbe d'étoiles */
+.j-gerbe{position:fixed;width:0;height:0;pointer-events:none;z-index:60}
+.j-gerbe i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;background:var(--c);
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:j-eclat .8s ease-out forwards}
+@keyframes j-eclat{from{transform:translate(0,0) scale(.3) rotate(0)}to{transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg);opacity:0}}
+/* passage d'un exercice à l'autre */
+.j-niveau{position:fixed;inset:0;z-index:55;display:grid;place-items:center;pointer-events:none;
+  background:radial-gradient(circle,color-mix(in srgb,var(--paper) 88%,transparent) 0,transparent 70%);animation:j-niv 1.15s ease forwards}
+.j-niveau div{text-align:center;animation:j-niv-in 1.15s cubic-bezier(.2,.9,.3,1.3) forwards}
+.j-niveau .n{width:86px;height:86px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:2.4rem;font-weight:900;color:#fff;
+  background:linear-gradient(135deg,var(--j-a),var(--j-b));box-shadow:0 6px 0 color-mix(in srgb,var(--j-a) 55%,#000),0 0 40px color-mix(in srgb,var(--j-a) 45%,transparent)}
+.j-niveau p{margin:0;font-weight:900;font-size:1.25rem;color:var(--ink)}
+@keyframes j-niv{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+@keyframes j-niv-in{0%{transform:scale(.5)}25%{transform:scale(1)}100%{transform:scale(1.05)}}
+/* bouton des sons */
+.j-son{flex:0 0 auto;display:grid;place-items:center;background:none;border:1px solid var(--line);color:var(--muted);border-radius:50%;width:40px;height:40px;padding:0;cursor:pointer;position:relative}
+.j-son::after{content:"";position:absolute;inset:-3px}
+.j-son[aria-pressed=true]{color:var(--j-a);border-color:color-mix(in srgb,var(--j-a) 40%,var(--line))}
+.j-son svg{width:20px;height:20px}
+.steps{flex:0 1 auto}
+.who{margin-left:auto;min-width:3.5em;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ex.cur,.fb.show,.fb .j-av,.pastille,.steps a.cur,.btn.suite-btn,.j-serie.pop,.fb.ko.j-tremble{animation:none!important}}
+@media (max-width:400px){.progress-in{gap:6px;padding:8px 10px}.steps a{width:24px;height:24px;font-size:.7rem}.steps a + a{margin-left:6px}.steps a + a::before{width:6px}.j-badge{width:28px;height:28px;margin-left:2px}.j-serie{font-size:.85rem}.j-serie svg{width:14px;height:14px}.j-son{width:36px;height:36px}}
+/* encadré « À retenir » sous les corrections et en conclusion du « Je fais avec toi » */
+.regle{margin:10px 0 0;padding:10px 14px 12px;border:2px solid var(--gold);border-radius:12px;background:color-mix(in srgb,var(--gold) 9%,var(--paper));color:var(--ink);font-weight:600;cursor:pointer}
+.regle .regle-titre{display:block;font-size:.8rem;font-weight:800;color:var(--gold);margin-bottom:4px;letter-spacing:.01em}
+.regle p{margin:0;font-size:1.02rem;line-height:1.45}
+.regle .cle{color:var(--gold);font-weight:900}
+.regle .regle-r{display:block}
+.regle .regle-ex{display:block;margin-top:6px;font-size:.92rem;font-weight:600;color:var(--muted)}
+.regle .regle-r + .regle-r,.regle .regle-exl + .regle-r{margin-top:8px}
+.regle .regle-exl{display:block;margin:2px 0 0 6px;padding-left:9px;border-left:2px solid var(--gold);font-size:.92rem;font-weight:600;color:var(--muted)}
+
+/* Palette « Gemmes » validée le 29/11 : lavande (clair) / nuit (sombre) */
+:root, :root:not([data-theme="light"]), :root[data-theme="light"]{--navy:#2b2540;--navy-ink:#2b2540;--gold:#6f45c9;--gold-ink:#6f45c9;--sand:#ffffff;--chip:#f7f6fd;--chip-line:#d9d3ee;--paper:#ffffff;--page:#f0eef9;--ink:#2b2540;--muted:#6b6478;--line:#e2ddf3;--ok:#1d6b43;--ok-bg:#e3f3e8;--ko:#b42318;--ko-bg:#fdeceb;--sel:#2b2540;--on-sel:#ffffff;--halo1:rgba(111,69,201,.18);--halo2:rgba(111,69,201,.08);--halo3:rgba(29,107,67,.05);--fond:#f0eef9;--barre:rgba(255,255,255,.82);--carte:#ffffff;--ombre:0 1px 0 rgba(43,37,64,.04),0 12px 32px rgba(43,37,64,.08);--titre-a:#2b2540;--titre-b:#4a4266;--num-fond:#6f45c9;--num-texte:#ffffff;--btn:#6f45c9;--btn-survol:#5b36ad;--btn2:#f7f6fd;--btn2-survol:#efecfa;--btn2-bord:#d9d3ee;--rep:#ffffff;--rep-survol:#f7f6fd;--rep-bord-survol:#9b8fc4;--saisie:#ffffff;--bleu:#2460b7;--surligne:rgba(111,69,201,.16);--etape:#e2ddf3;--repere:#2b2540;--lueur:rgba(111,69,201,.35);--j-a:#6f45c9;--j-b:#4f6fd8;--c-sujet:#2460b7;--c-sujet-bg:#dceeff;--c-sujet-lab:#c6d6ec;--c-sujet-labi:#2460b7;--c-verbe:#945000;--c-verbe-bg:#ffe8d4;--c-verbe-lab:#e3d2bd;--c-verbe-labi:#945000;--c-cod:#00774d;--c-cod-bg:#daf4e6;--c-cod-lab:#bddcd1;--c-cod-labi:#00774d;--c-coi:#7847a6;--c-coi-bg:#f3e6ff;--c-coi-lab:#dccfe8;--c-coi-labi:#7847a6;--c-cc:#9e366f;--c-cc-bg:#ffe2f1;--c-cc-lab:#e6cbda;--c-cc-labi:#9e366f;--c-attr:#a8353e;--c-attr-bg:#ffe2e1;--c-attr-lab:#e8cacd;--c-attr-labi:#a8353e;--c-epi:#007481;--c-epi-bg:#d6f3f7;--c-epi-lab:#bddbde;--c-epi-labi:#007481;--c-cdn:#6d6528;--c-cdn-bg:#f2efd6;--c-cdn-lab:#d9d7c7;--c-cdn-labi:#6d6528;--c-nom:#5b6180;--c-nom-bg:#eaecf7;--c-nom-lab:#d4d6de;--c-nom-labi:#5b6180;--c-sub-bg:#fde8dc;--c-sub-lab:#f9d2bd;--c-sub-labi:#7a3f17;--c-prin-bg:#e1effb;--c-prin-lab:#c8e0f6;--c-prin-labi:#244f75;--c-pm:#fde89a;--c-pm-ink:#2b2540;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--navy:#efecfa;--navy-ink:#efecfa;--gold:#a98bff;--gold-ink:#c7b3ff;--sand:#1f1c3c;--chip:#191636;--chip-line:#3d3870;--paper:#1f1c3c;--page:#15132c;--ink:#efecfa;--muted:#aaa4c8;--line:#332e5c;--ok:#8fe0b5;--ok-bg:#173b2c;--ko:#ff9b8f;--ko-bg:#3b1d22;--sel:#efecfa;--on-sel:#15132c;--halo1:rgba(169,139,255,.22);--halo2:rgba(111,69,201,.18);--halo3:rgba(143,224,181,.06);--fond:#15132c;--barre:rgba(21,19,44,.82);--carte:rgba(31,28,60,.94);--ombre:0 0 0 1px rgba(255,255,255,.03),0 16px 40px rgba(5,3,20,.55);--titre-a:#ffffff;--titre-b:#c9c3e6;--num-fond:#a98bff;--num-texte:#15132c;--btn:#6f4fd8;--btn-survol:#7d5ee3;--btn2:#262248;--btn2-survol:#302b58;--btn2-bord:#3d3870;--rep:#15132c;--rep-survol:#1f1c3c;--rep-bord-survol:#8f86b8;--saisie:#15132c;--bleu:#90c6ff;--surligne:rgba(169,139,255,.35);--etape:#332e5c;--repere:#efecfa;--lueur:rgba(169,139,255,.5);--j-a:#8a6af0;--j-b:#5b7fe0;--c-sujet:#90c6ff;--c-sujet-bg:#1e3558;--c-sujet-lab:#90c6ff;--c-sujet-labi:#1e3558;--c-verbe:#f6b575;--c-verbe-bg:#4a2e11;--c-verbe-lab:#f6b575;--c-verbe-labi:#4a2e11;--c-cod:#84d9b0;--c-cod-bg:#173e2d;--c-cod-lab:#84d9b0;--c-cod-labi:#173e2d;--c-coi:#d7afff;--c-coi-bg:#3d2c51;--c-coi-lab:#d7afff;--c-coi-labi:#3d2c51;--c-cc:#ffa1d0;--c-cc-bg:#4f263a;--c-cc-lab:#ffa1d0;--c-cc-labi:#4f263a;--c-attr:#ffa1a2;--c-attr-bg:#532627;--c-attr-lab:#ffa1a2;--c-attr-labi:#532627;--c-epi:#74d6e1;--c-epi-bg:#0d3d41;--c-epi-lab:#74d6e1;--c-epi-labi:#0d3d41;--c-cdn:#ddd58f;--c-cdn-bg:#3b3820;--c-cdn-lab:#ddd58f;--c-cdn-labi:#3b3820;--c-nom:#bcc3e0;--c-nom-bg:#323541;--c-nom-lab:#bcc3e0;--c-nom-labi:#323541;--c-sub-bg:#472f1e;--c-sub-lab:#6a442a;--c-sub-labi:#f6c9a6;--c-prin-bg:#253747;--c-prin-lab:#34506a;--c-prin-labi:#b8d8f4;--c-pm:#6b5a12;--c-pm-ink:#fff6d6;color-scheme:dark}}
+:root[data-theme="dark"]{--navy:#efecfa;--navy-ink:#efecfa;--gold:#a98bff;--gold-ink:#c7b3ff;--sand:#1f1c3c;--chip:#191636;--chip-line:#3d3870;--paper:#1f1c3c;--page:#15132c;--ink:#efecfa;--muted:#aaa4c8;--line:#332e5c;--ok:#8fe0b5;--ok-bg:#173b2c;--ko:#ff9b8f;--ko-bg:#3b1d22;--sel:#efecfa;--on-sel:#15132c;--halo1:rgba(169,139,255,.22);--halo2:rgba(111,69,201,.18);--halo3:rgba(143,224,181,.06);--fond:#15132c;--barre:rgba(21,19,44,.82);--carte:rgba(31,28,60,.94);--ombre:0 0 0 1px rgba(255,255,255,.03),0 16px 40px rgba(5,3,20,.55);--titre-a:#ffffff;--titre-b:#c9c3e6;--num-fond:#a98bff;--num-texte:#15132c;--btn:#6f4fd8;--btn-survol:#7d5ee3;--btn2:#262248;--btn2-survol:#302b58;--btn2-bord:#3d3870;--rep:#15132c;--rep-survol:#1f1c3c;--rep-bord-survol:#8f86b8;--saisie:#15132c;--bleu:#90c6ff;--surligne:rgba(169,139,255,.35);--etape:#332e5c;--repere:#efecfa;--lueur:rgba(169,139,255,.5);--j-a:#8a6af0;--j-b:#5b7fe0;--c-sujet:#90c6ff;--c-sujet-bg:#1e3558;--c-sujet-lab:#90c6ff;--c-sujet-labi:#1e3558;--c-verbe:#f6b575;--c-verbe-bg:#4a2e11;--c-verbe-lab:#f6b575;--c-verbe-labi:#4a2e11;--c-cod:#84d9b0;--c-cod-bg:#173e2d;--c-cod-lab:#84d9b0;--c-cod-labi:#173e2d;--c-coi:#d7afff;--c-coi-bg:#3d2c51;--c-coi-lab:#d7afff;--c-coi-labi:#3d2c51;--c-cc:#ffa1d0;--c-cc-bg:#4f263a;--c-cc-lab:#ffa1d0;--c-cc-labi:#4f263a;--c-attr:#ffa1a2;--c-attr-bg:#532627;--c-attr-lab:#ffa1a2;--c-attr-labi:#532627;--c-epi:#74d6e1;--c-epi-bg:#0d3d41;--c-epi-lab:#74d6e1;--c-epi-labi:#0d3d41;--c-cdn:#ddd58f;--c-cdn-bg:#3b3820;--c-cdn-lab:#ddd58f;--c-cdn-labi:#3b3820;--c-nom:#bcc3e0;--c-nom-bg:#323541;--c-nom-lab:#bcc3e0;--c-nom-labi:#323541;--c-sub-bg:#472f1e;--c-sub-lab:#6a442a;--c-sub-labi:#f6c9a6;--c-prin-bg:#253747;--c-prin-lab:#34506a;--c-prin-labi:#b8d8f4;--c-pm:#6b5a12;--c-pm-ink:#fff6d6;color-scheme:dark}
+.phr .mot.sujet{color:var(--c-sujet);background:var(--c-sujet-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.sujet::before{background:var(--c-sujet-lab)!important;color:var(--c-sujet-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.verbe{color:var(--c-verbe);background:var(--c-verbe-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.verbe::before{background:var(--c-verbe-lab)!important;color:var(--c-verbe-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.cod{color:var(--c-cod);background:var(--c-cod-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.cod::before{background:var(--c-cod-lab)!important;color:var(--c-cod-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.cdd{color:var(--c-cod);background:var(--c-cod-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.cdd::before{background:var(--c-cod-lab)!important;color:var(--c-cod-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.coi{color:var(--c-coi);background:var(--c-coi-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.coi::before{background:var(--c-coi-lab)!important;color:var(--c-coi-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.cc{color:var(--c-cc);background:var(--c-cc-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.cc::before{background:var(--c-cc-lab)!important;color:var(--c-cc-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.attr{color:var(--c-attr);background:var(--c-attr-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.attr::before{background:var(--c-attr-lab)!important;color:var(--c-attr-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.epi{color:var(--c-epi);background:var(--c-epi-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.epi::before{background:var(--c-epi-lab)!important;color:var(--c-epi-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.cdn{color:var(--c-cdn);background:var(--c-cdn-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.cdn::before{background:var(--c-cdn-lab)!important;color:var(--c-cdn-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.nom{color:var(--c-nom);background:var(--c-nom-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.nom::before{background:var(--c-nom-lab)!important;color:var(--c-nom-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.ant{color:var(--c-nom);background:var(--c-nom-bg);border-bottom-color:transparent;border-radius:10px}
+.phr .mot.ant::before{background:var(--c-nom-lab)!important;color:var(--c-nom-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.sub{background:var(--c-sub-bg)}
+.phr .mot.prin{background:var(--c-prin-bg)}
+.phr .mot.sub::before{background:var(--c-sub-lab)!important;color:var(--c-sub-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.prin::before{background:var(--c-prin-lab)!important;color:var(--c-prin-labi)!important;border-radius:999px!important;padding:3px 7px!important}
+.phr .mot.pm,.phr .mot.pm.sub,.phr .mot.pm.cc,.phr .mot.pm.cdn{background:var(--c-pm)!important;color:var(--c-pm-ink)!important;border-radius:6px}
+.phr .mot.sub.verbe{color:var(--c-verbe);background:var(--c-sub-bg)}
+.ex,.carte-phr,.opt,.tri-col,.rel-item,.ord-tuile{border-radius:18px}
+.btn,.suite-btn{border-radius:999px}
+/* Dégradé « Opale » (29/11) : bande des cartes, étapes faites, numéro d'exercice, bouton Écouter, univers du badge */
+:root, :root:not([data-theme="light"]), :root[data-theme="light"]{--opale:linear-gradient(90deg,#b9a3f5,#f3b4d8 35%,#ffd3a8 65%,#a8e0e0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--opale:linear-gradient(90deg,#a98bff,#f49ac8 35%,#ffb98a 65%,#7fd6d6)}}
+:root[data-theme="dark"]{--opale:linear-gradient(90deg,#a98bff,#f49ac8 35%,#ffb98a 65%,#7fd6d6)}
+.ex::before{height:8px!important;background:var(--opale)!important}
+.steps a.done{background:var(--opale)!important;color:#2b2540!important;border-color:transparent!important}
+.steps a.done + a::before{background:var(--opale)!important}
+.ex-h .num{background:var(--opale)!important;color:#2b2540!important;box-shadow:0 3px 0 rgba(43,37,64,.18)!important}
+.univ.on{background:var(--opale)!important;color:#2b2540!important;border-color:transparent!important;box-shadow:0 0 12px rgba(185,163,245,.5)!important}
+.ecouter{background:var(--opale)!important;color:#2b2540!important;border-color:transparent!important;box-shadow:0 3px 12px rgba(185,163,245,.45)!important}
+.j-niveau .n{background:var(--opale)!important;color:#2b2540!important;box-shadow:0 6px 0 rgba(43,37,64,.18),0 0 40px rgba(185,163,245,.55)!important}
+/* 29/11 19h : couleurs de fonction alignées sur les vidéos (choix de Clara) */
+:root, :root:not([data-theme="light"]), :root[data-theme="light"]{--c-sujet:#2563aa;--c-sujet-bg:#e1f2ff;--c-sujet-lab:#c4d8f0;--c-sujet-labi:#2563aa;--c-verbe:#c64c32;--c-verbe-bg:#ffe8e0;--c-verbe-lab:#efcdc5;--c-verbe-labi:#c64c32;--c-cod:#2e7d48;--c-cod-bg:#dbf9e1;--c-cod-lab:#c4dec9;--c-cod-labi:#2e7d48;--c-coi:#ab6204;--c-coi-bg:#ffead2;--c-coi-lab:#ead1bc;--c-coi-labi:#ab6204;--c-cc:#7848aa;--c-cc-bg:#f6eaff;--c-cc-lab:#dbd0ec;--c-cc-labi:#7848aa;--c-attr:#c43068;--c-attr-bg:#ffe6ed;--c-attr-lab:#eeccd3;--c-attr-labi:#c43068;--c-epi:#00818b;--c-epi-bg:#cefafe;--c-epi-lab:#b8dee2;--c-epi-labi:#00818b;--c-cdn:#6e4628;--c-cdn-bg:#ffe9d4;--c-cdn-lab:#ebd0bd;--c-cdn-labi:#6e4628;--c-nom:#5a6282;--c-nom-bg:#e9efff;--c-nom-lab:#cdd5f1;--c-nom-labi:#5a6282}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-sujet:#a0ceff;--c-sujet-bg:#1c3451;--c-sujet-lab:#a0ceff;--c-sujet-labi:#1c3451;--c-verbe:#ffb29e;--c-verbe-bg:#4d261e;--c-verbe-lab:#ffb29e;--c-verbe-labi:#4d261e;--c-cod:#93dfa6;--c-cod-bg:#183b23;--c-cod-lab:#93dfa6;--c-cod-labi:#183b23;--c-coi:#feba7e;--c-coi-bg:#482b0e;--c-coi-lab:#feba7e;--c-coi-labi:#482b0e;--c-cc:#dab9ff;--c-cc-bg:#392b4c;--c-cc-lab:#dab9ff;--c-cc-labi:#392b4c;--c-attr:#ffacc3;--c-attr-bg:#4c2530;--c-attr-lab:#ffacc3;--c-attr-labi:#4c2530;--c-epi:#6ddfe9;--c-epi-bg:#003b40;--c-epi-lab:#6ddfe9;--c-epi-labi:#003b40;--c-cdn:#efbf9e;--c-cdn-bg:#4a2a11;--c-cdn-lab:#efbf9e;--c-cdn-labi:#4a2a11;--c-nom:#bfc9ed;--c-nom-bg:#2a314d;--c-nom-lab:#bfc9ed;--c-nom-labi:#2a314d}}
+:root[data-theme="dark"]{--c-sujet:#a0ceff;--c-sujet-bg:#1c3451;--c-sujet-lab:#a0ceff;--c-sujet-labi:#1c3451;--c-verbe:#ffb29e;--c-verbe-bg:#4d261e;--c-verbe-lab:#ffb29e;--c-verbe-labi:#4d261e;--c-cod:#93dfa6;--c-cod-bg:#183b23;--c-cod-lab:#93dfa6;--c-cod-labi:#183b23;--c-coi:#feba7e;--c-coi-bg:#482b0e;--c-coi-lab:#feba7e;--c-coi-labi:#482b0e;--c-cc:#dab9ff;--c-cc-bg:#392b4c;--c-cc-lab:#dab9ff;--c-cc-labi:#392b4c;--c-attr:#ffacc3;--c-attr-bg:#4c2530;--c-attr-lab:#ffacc3;--c-attr-labi:#4c2530;--c-epi:#6ddfe9;--c-epi-bg:#003b40;--c-epi-lab:#6ddfe9;--c-epi-labi:#003b40;--c-cdn:#efbf9e;--c-cdn-bg:#4a2a11;--c-cdn-lab:#efbf9e;--c-cdn-labi:#4a2a11;--c-nom:#bfc9ed;--c-nom-bg:#2a314d;--c-nom-lab:#bfc9ed;--c-nom-labi:#2a314d}
+</style>
+<style id="ecoute-2026-12">.dit,.dit:not(.fb),div.dit,p.dit,h1.dit,h2.dit,h3.dit,span.dit{text-decoration:none!important}
+p.dit:not(.fb):not(.bravo)::after,div.q-t.dit::after{content:"";display:inline-block;width:1em;height:1em;margin-left:.35em;margin-right:-1.35em;vertical-align:-.14em;background:var(--gold);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+p.dit:not(.fb):not(.bravo),div.q-t.dit{padding-right:1.4em;text-wrap:pretty}
+.ex p.dit:not(.consigne):not(.fb),.ex div.q-t.dit{text-wrap:balance}
+.parle::after{opacity:1!important}</style>
+<style id="entete-2026-12">body:not(:has(#intro[hidden])) header.top .top-in{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:70px 20px 14px}
+body:not(:has(#intro[hidden])) header.top .logo{width:60px;height:60px;flex:none}
+body:not(:has(#intro[hidden])) header.top .kicker{margin:0;font-size:.85rem;line-height:1.35}
+body:not(:has(#intro[hidden])) header.top h1{margin:2px 0 0;font-size:clamp(1.45rem,4.6vw,2.1rem);line-height:1.15}
+body:not(:has(#intro[hidden])) header.top .lien-yt{margin-top:10px}
+@media (min-width:700px){body:not(:has(#intro[hidden])) header.top .logo{width:76px;height:76px}body:not(:has(#intro[hidden])) header.top .top-in{gap:18px}}
+@media (max-width:520px){body:not(:has(#intro[hidden])) header.top .top-in{align-items:flex-start}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1969,6 +2122,129 @@ $("#go").onclick = () => {
 ["#pseudo"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); }));
 $("#pdf").onclick = makePDF;
 $("#again").onclick = () => { arreterLecture(); reset(); window.scrollTo(0, 0); };
+</script>
+<script id="habillage-js">
+/* ===== Habillage « jeu » (27/11) : chemin des exercices, badge qui se dévoile, retours vivants avec Hélène,
+   gerbe d'étoiles, série de bonnes réponses, écran de passage, sons courts (désactivables).
+   Rien ne change dans les exercices ni dans le barème : on enveloppe feedback(), finish(), aller() et reset(). ===== */
+(() => {
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const AV = "data:image/webp;base64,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";
+  const COLS = ["#f2b705", "#8250df", "#1f6feb", "#2da44e", "#e85aad", "#f76707"];
+  let son = true; try { son = localStorage.getItem("chiyo-son") !== "0"; } catch (e) {}
+  let AC = null;
+  const notes = (ns, type, vol) => {
+    if (!son) return;
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === "suspended") AC.resume();
+      const t0 = AC.currentTime + .01;
+      ns.forEach(([f, d, dt]) => {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t0 + dt); g.gain.linearRampToValueAtTime(vol, t0 + dt + .015);
+        g.gain.exponentialRampToValueAtTime(.0001, t0 + dt + d);
+        o.connect(g); g.connect(AC.destination); o.start(t0 + dt); o.stop(t0 + dt + d + .05);
+      });
+    } catch (e) {}
+  };
+  const sonJuste = () => notes([[784, .16, 0], [1175, .3, .08]], "triangle", .07);
+  const sonPasEncore = () => notes([[392, .12, 0], [330, .22, .1]], "sine", .045);
+  const sonNiveau = () => notes([[523, .14, 0], [659, .14, .09], [784, .14, .18], [1047, .35, .27]], "triangle", .055);
+
+  /* gerbe d'étoiles depuis un élément */
+  const gerbe = (cible, n = 14) => {
+    if (RM || !cible || !cible.getBoundingClientRect) return;
+    const r = cible.getBoundingClientRect(); if (!r.width && !r.height) return;
+    const g = document.createElement("div"); g.className = "j-gerbe"; g.setAttribute("aria-hidden", "true");
+    g.style.left = (r.left + r.width / 2) + "px"; g.style.top = (r.top + r.height / 2) + "px";
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement("i"), a = Math.PI * 2 * i / n + Math.random() * .4, d = 38 + Math.random() * 46;
+      s.style.setProperty("--dx", Math.cos(a) * d + "px"); s.style.setProperty("--dy", Math.sin(a) * d + "px");
+      s.style.setProperty("--c", COLS[i % COLS.length]); s.style.animationDelay = (Math.random() * 70 | 0) + "ms";
+      g.append(s);
+    }
+    document.body.append(g); setTimeout(() => g.remove(), 1000);
+  };
+
+  /* dernier élément touché par l'élève : la gerbe part de là */
+  let touche = null;
+  document.addEventListener("pointerdown", e => { touche = e.target.closest(".mot, .opt, button, [role=button]") || e.target; }, true);
+  document.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") touche = document.activeElement; }, true);
+
+  /* barre du haut : badge qui se dévoile, série, bouton des sons */
+  const serie = document.createElement("span"); serie.className = "j-serie"; serie.setAttribute("aria-hidden", "true");
+  serie.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg><span></span>';
+  const badge = document.createElement("span"); badge.className = "j-badge"; badge.setAttribute("aria-hidden", "true");
+  ["fond", "coul"].forEach(k => { const im = document.createElement("img"); im.alt = ""; im.className = k; im.src = typeof BADGE_SRC !== "undefined" ? BADGE_SRC : ""; badge.append(im); });
+  $("#steps").after(badge); $("#count").after(serie);
+  const bs = document.createElement("button"); bs.type = "button"; bs.className = "j-son";
+  const majSon = () => { bs.setAttribute("aria-pressed", son ? "true" : "false");
+    bs.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>' +
+      (son ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>' : '<path d="m22 9-6 6M16 9l6 6"/>') + '</svg>'; bs.setAttribute("aria-label", son ? "Sons activés" : "Sons coupés"); bs.title = bs.getAttribute("aria-label"); };
+  bs.onclick = () => { son = !son; try { localStorage.setItem("chiyo-son", son ? "1" : "0"); } catch (e) {} majSon(); if (son) sonJuste(); };
+  majSon(); $("#who").after(bs);
+
+  let nSerie = 0;
+  const majSerie = () => {
+    serie.classList.toggle("on", nSerie >= 2);
+    serie.querySelector("span").textContent = nSerie >= 2 ? "× " + nSerie : "";
+    if (nSerie >= 2) { serie.classList.remove("pop"); void serie.offsetWidth; serie.classList.add("pop"); }
+  };
+  const majBadge = () => {
+    const n = S && S.score ? S.score.filter(v => v != null).length : 0;
+    badge.style.setProperty("--rev", n / EX.length);
+    badge.classList.toggle("plein", n === EX.length);
+  };
+
+  /* retours : Hélène réagit, étoiles si c'est juste, petite secousse sinon */
+  const fb0 = feedback;
+  feedback = function (box, ok, parts, opts) {
+    const r = fb0.apply(this, arguments);
+    try {
+      const av = document.createElement("img"); av.className = "j-av"; av.src = AV; av.alt = ""; av.setAttribute("aria-hidden", "true");
+      box.prepend(av);
+      box.classList.remove("j-tremble");
+      const premier = parts && parts[0] && parts[0].k;
+      if (ok) {
+        const sec = box.closest(".ex");
+        gerbe(touche && sec && sec.contains(touche) && touche.isConnected ? touche : av);
+        sonJuste(); nSerie++; majSerie();
+      } else if (premier !== "p_voici") {
+        void box.offsetWidth; box.classList.add("j-tremble"); sonPasEncore(); nSerie = 0; majSerie();
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* exercice terminé : l'étape s'allume, le badge se dévoile d'un cran */
+  const fin0 = finish;
+  finish = function (i, pts) {
+    const r = fin0.apply(this, arguments);
+    try { const a = $("#steps").children[i]; gerbe(a, 18); majBadge(); if (pts === EX[i].max) setTimeout(sonNiveau, 250); } catch (e) {}
+    return r;
+  };
+
+  /* écran de passage vers un exercice pas encore fait */
+  let vu = -1;
+  const niveau = i => {
+    if (RM) return;
+    document.querySelector(".j-niveau")?.remove();
+    const o = document.createElement("div"); o.className = "j-niveau"; o.setAttribute("aria-hidden", "true");
+    const d = document.createElement("div"), n = document.createElement("span");
+    n.className = "n"; n.textContent = String(i + 1); d.append(n); o.append(d);   // le numéro seul : le titre et la consigne restent sur la carte
+    document.body.append(o); setTimeout(() => o.remove(), 1200);
+  };
+  const aller0 = aller;
+  aller = function (i) {
+    const r = aller0.apply(this, arguments);
+    try { if (i !== vu && S && S.score && S.score[i] == null) { niveau(i); sonNiveau(); } vu = i; } catch (e) {}
+    return r;
+  };
+  const reset0 = reset;
+  reset = function () { vu = -1; nSerie = 0; majSerie(); const r = reset0.apply(this, arguments);
+    [...$("#steps").children].forEach((a, k) => { a.textContent = String(k + 1); }); majBadge(); return r; };
+})();
 </script>
 </body>
 </html>
