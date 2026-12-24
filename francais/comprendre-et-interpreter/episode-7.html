@@ -1347,6 +1347,16 @@ function carteTexte(type, lignes, k, titre) {
 
 
 
+/* La correction est sous le texte : on l'amène à l'écran si elle est cachée, puis on revient à la question suivante */
+function montrer(z) {
+  requestAnimationFrame(() => {
+    const r = z.getBoundingClientRect(), barre = document.querySelector("#progress"), haut = barre ? Math.max(0, barre.getBoundingClientRect().bottom) : 0;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (r.bottom > innerHeight - 16) scrollBy({ top: Math.min(r.bottom - innerHeight + 24, r.top - haut - 12), behavior: doux });
+    else if (r.top < haut + 8) scrollBy({ top: r.top - haut - 12, behavior: doux });
+  });
+}
+
 /* ---------- 1. Les indices du texte ---------- */
 const GROUPES = ["Léo rentra trempé,", "les chaussures pleines de boue.", "Sa mère soupira :", "« Encore une fois,", "mon petit canard ! »"].map(insec);
 const PARAS = [];
@@ -1374,7 +1384,7 @@ function buildDit() {
   const pastilles = el("div", "pastilles"); pastilles.setAttribute("aria-hidden", "true");
   const ps = QDIT.map((_, i) => { const p = el("span", "pastille", String(i + 1)); pastilles.append(p); return p; });
   const zone = el("div", "q zone-q"); const qp = el("p", "q-t"); const fb = el("p", "fb"); fb.setAttribute("aria-live", "polite");
-  const etat = el("p", "flash-n"); zone.append(pastilles, etat, qp, fb); box.append(ecouter, zone, carte);
+  const etat = el("p", "flash-n"); zone.append(pastilles, etat, qp); fb.classList.add("apres-texte"); box.append(ecouter, zone, carte, fb);
   let n = 0, essais = 0, pts = 0, attente = false;
   const sec = document.getElementById("ex1");
   sec._suite = () => n < QDIT.length ? [{ k: QDIT[n].k, c: qp }] : [];
@@ -1388,7 +1398,7 @@ function buildDit() {
     etat.textContent = "Question " + (n + 1) + " sur " + QDIT.length; qp.textContent = QDIT[n].q; qp._mots = null; essais = 0; attente = false;
     if (lire) {
       fb.className = "fb"; fb.textContent = "";
-      zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle");
+      zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle"); montrer(zone);
       dire([{ k: QDIT[n].k, c: qp }]);
     }
   };
@@ -1399,16 +1409,16 @@ function buildDit() {
     if (b._i === it.bon) {
       b.classList.add("right"); b.dataset.n = n + 1; b.setAttribute("aria-disabled", "true");
       ps[n].classList.add(essais ? "demi" : "done"); pts += essais ? 0.5 : 1; attente = true;
-      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]);
+      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]); montrer(fb);
       suivante();
     } else if (essais === 0) {
       essais = 1; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 700);
-      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]);
+      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]); montrer(fb);
     } else {
       attente = true; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 900);
       const bon = grps[it.bon]; bon.classList.add("right", "donnee"); bon.dataset.n = n + 1; bon.setAttribute("aria-disabled", "true");
       ps[n].classList.add("rate");
-      feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]);
+      feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]); montrer(fb);
       suivante();
     }
   });
@@ -1447,7 +1457,7 @@ function buildDD() {
   const pastilles = el("div", "pastilles"); pastilles.setAttribute("aria-hidden", "true");
   const ps = Q2.map((_, i) => { const p = el("span", "pastille", String(i + 1)); pastilles.append(p); return p; });
   const zone = el("div", "q zone-q"); const sorte = el("p", "sorte-q"); const qp = el("p", "q-t"); const fb = el("p", "fb"); fb.setAttribute("aria-live", "polite");
-  const etat = el("p", "flash-n"); zone.append(pastilles, etat, sorte, qp, fb); box.append(ecouter, zone, carte);
+  const etat = el("p", "flash-n"); zone.append(pastilles, etat, sorte, qp); fb.classList.add("apres-texte"); box.append(ecouter, zone, carte, fb);
   let n = 0, essais = 0, pts = 0, attente = false;
   const sec = document.getElementById("ex2");
   sec._suite = () => n < Q2.length ? [{ k: Q2[n].k, c: qp }] : [];
@@ -1463,7 +1473,7 @@ function buildDD() {
     qp.textContent = Q2[n].q; qp._mots = null; essais = 0; attente = false;
     if (lire) {
       fb.className = "fb"; fb.textContent = "";
-      zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle");
+      zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle"); montrer(zone);
       dire([{ k: Q2[n].k, c: qp }]);
     }
   };
@@ -1474,16 +1484,16 @@ function buildDD() {
     if (it.bon.includes(b._i)) {
       b.classList.add("right"); b.dataset.n = n + 1; b.setAttribute("aria-disabled", "true");
       ps[n].classList.add(essais ? "demi" : "done"); pts += essais ? 0.5 : 1; attente = true;
-      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]);
+      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]); montrer(fb);
       suivante();
     } else if (essais === 0) {
       essais = 1; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 700);
-      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]);
+      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]); montrer(fb);
     } else {
       attente = true; b.classList.add("wrong"); setTimeout(() => b.classList.remove("wrong"), 900);
       const bon = grps[it.bon[0]]; bon.classList.add("right", "donnee"); bon.dataset.n = n + 1; bon.setAttribute("aria-disabled", "true");
       ps[n].classList.add("rate");
-      feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]);
+      feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]); montrer(fb);
       suivante();
     }
   });
