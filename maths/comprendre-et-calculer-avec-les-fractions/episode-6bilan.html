@@ -1594,6 +1594,17 @@ body:not(:has(#intro[hidden])) header.top .lien-yt{margin-top:10px}
 @media (min-width:700px){body:not(:has(#intro[hidden])) header.top .logo{width:76px;height:76px}body:not(:has(#intro[hidden])) header.top .top-in{gap:18px}}
 @media (max-width:520px){body:not(:has(#intro[hidden])) header.top .top-in{align-items:flex-start}}
 </style>
+<style id="unis-2026-12">
+/* Couleurs unies (Clara, 24 décembre) : numérotation et bouton Écouter ; pas d'icône d'écoute sur un texte vide */
+.steps a.done{background:var(--num-fond)!important;color:var(--num-texte)!important}
+.steps a.done + a::before{background:var(--num-fond)!important}
+.ex-h .num{background:var(--num-fond)!important;color:var(--num-texte)!important;box-shadow:0 3px 0 color-mix(in srgb,var(--num-fond) 60%,#000)!important}
+.j-niveau .n{background:var(--num-fond)!important;color:var(--num-texte)!important;box-shadow:0 6px 0 color-mix(in srgb,var(--num-fond) 60%,#000)!important}
+.ecouter:not(.joue){background:color-mix(in srgb,var(--gold) 14%,var(--paper))!important;color:var(--gold-ink)!important;border:1.5px solid color-mix(in srgb,var(--gold) 40%,var(--paper))!important;box-shadow:0 4px 0 color-mix(in srgb,var(--gold) 40%,var(--paper))!important}
+.pastille.done,.grp[data-n]::after{color:var(--num-texte)!important}
+.dit:empty::after{content:none!important}
+p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
+</style>
 </head>
 <body>
 <header class="top">
