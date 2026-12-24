@@ -1385,6 +1385,16 @@ const QSC = [
   { q: "Touche une didascalie.", k: "sq2", bon: ["d0", "d1", "d2"], e: { t: "Les didascalies sont en italique : elles disent aux acteurs ce qu’ils font.", k: "se2" } },
   { q: "Touche la réplique de l’oiseau.", k: "sq3", bon: ["r1"], e: { t: "La réplique de l’oiseau, c’est : « Cui ! Cui ! »", k: "se3" } },
 ];
+/* La correction est sous le texte : on l'amène à l'écran si elle est cachée, puis on revient à la question suivante */
+function amener(z) {
+  requestAnimationFrame(() => {
+    const r = z.getBoundingClientRect(), barre = document.querySelector("#progress"), haut = barre ? Math.max(0, barre.getBoundingClientRect().bottom) : 0;
+    const doux = matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    if (r.bottom > innerHeight - 16) scrollBy({ top: Math.min(r.bottom - innerHeight + 24, r.top - haut - 12), behavior: doux });
+    else if (r.top < haut + 8) scrollBy({ top: r.top - haut - 12, behavior: doux });
+  });
+}
+
 function buildDI() {
   const box = $("#di"); box.innerHTML = "";
   const carte = el("div", "texte-ex"); const titre = el("p", "texte-titre", "L’envol"); const t = el("div", "texte-lina theatre");
@@ -1404,7 +1414,7 @@ function buildDI() {
   const pastilles = el("div", "pastilles"); pastilles.setAttribute("aria-hidden", "true");
   const ps = QSC.map((_, i) => { const p = el("span", "pastille", String(i + 1)); pastilles.append(p); return p; });
   const zone = el("div", "q zone-q"); const qp = el("p", "q-t"); const fb = el("p", "fb"); fb.setAttribute("aria-live", "polite");
-  const etat = el("p", "flash-n"); zone.append(pastilles, etat, qp, fb); box.append(ecouter, zone, carte);
+  const etat = el("p", "flash-n"); zone.append(pastilles, etat, qp); fb.classList.add("apres-texte"); box.append(ecouter, zone, carte, fb);
   let n = 0, essais = 0, pts = 0, attente = false;
   const sec = document.getElementById("ex4");
   sec._suite = () => n < QSC.length ? [{ k: QSC[n].k, c: qp }] : [];
@@ -1415,7 +1425,7 @@ function buildDI() {
     if (n >= QSC.length) { etat.textContent = "Bravo, tu as répondu aux trois questions !"; qp.textContent = ""; fb.className = "fb"; finish(3, pts);
       parts.forEach(s => { s.setAttribute("aria-disabled", "true"); s.tabIndex = -1; }); return; }
     etat.textContent = "Question " + (n + 1) + " sur " + QSC.length; qp.textContent = QSC[n].q; qp._mots = null; essais = 0; attente = false;
-    if (lire) { fb.className = "fb"; fb.textContent = ""; zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle"); dire([{ k: QSC[n].k, c: qp }]); }
+    if (lire) { fb.className = "fb"; fb.textContent = ""; zone.classList.remove("nouvelle"); void zone.offsetWidth; zone.classList.add("nouvelle"); amener(zone); dire([{ k: QSC[n].k, c: qp }]); }
   };
   const suivante = () => attendreVoix(() => { n++; poser(true); });
   parts.forEach(s => s.onclick = () => {
@@ -1423,14 +1433,14 @@ function buildDI() {
     const it = QSC[n];
     if (it.bon.includes(s._id)) {
       s.classList.add("right"); s.dataset.n = n + 1; ps[n].classList.add(essais ? "demi" : "done"); pts += essais ? 0.5 : 1; attente = true;
-      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]); suivante();
+      feedback(fb, true, [{ t: essais ? "Bien, tu as trouvé !" : "Bonne réponse !", k: essais ? "p_trouve" : "p_bonne" }, it.e]); amener(fb); suivante();
     } else if (essais === 0) {
       essais = 1; s.classList.add("wrong"); setTimeout(() => s.classList.remove("wrong"), 700);
-      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]);
+      feedback(fb, false, [{ t: "Pas encore.", k: "p_pasencore" }]); amener(fb);
     } else {
       attente = true; s.classList.add("wrong"); setTimeout(() => s.classList.remove("wrong"), 900);
       const bon = parts.find(x => x._id === it.bon[0]); bon.classList.add("right", "donnee"); bon.dataset.n = n + 1;
-      ps[n].classList.add("rate"); feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]); suivante();
+      ps[n].classList.add("rate"); feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, it.e]); amener(fb); suivante();
     }
   });
   poser(false);
