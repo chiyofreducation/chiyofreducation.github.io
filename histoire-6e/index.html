@@ -234,13 +234,15 @@ input[type=text]:focus{border-color:var(--bleu);box-shadow:0 0 0 3px color-mix(i
 .aide.dit,.carte h3.dit,header.top .retour~.top-in .sous.dit{padding-right:1.4em;text-wrap:pretty}
 .dit:hover{color:var(--gold-ink)}
 .parle::after{opacity:1!important}</style>
-<style id="entete-2026-12">header.top .top-in{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;text-align:left;gap:0 14px;padding:72px 20px 12px}
-header.top .logo{grid-column:1;grid-row:1/3;width:60px;height:60px}
-header.top .kicker{grid-column:2;grid-row:1;align-self:end;margin:0;font-size:.85rem;line-height:1.35}
-header.top h1{grid-column:2;grid-row:2;align-self:start;justify-self:start;margin:0;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.15}
-header.top .top-in:not(:has(.kicker)) h1{grid-row:1/3;align-self:center}
-header.top .sous{grid-column:1/-1;grid-row:3;margin:10px 0 0;font-size:1rem;line-height:1.5;max-width:none}
-@media (min-width:700px){header.top .logo{width:76px;height:76px;grid-row:1/4}header.top .top-in{column-gap:18px}header.top .sous{grid-column:2;margin-top:4px}header.top .top-in:not(:has(.kicker)) h1{grid-row:2;align-self:end}}
+<style id="entete-2026-12">
+/* Pages de matière et listes (Clara, 24 décembre) : logo centré au-dessus du titre et de la phrase */
+header.top .top-in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0;padding:20px 20px 12px}
+header.top .logo{position:static;transform:none;width:72px;height:72px;flex:none;margin:0 0 8px}
+header.top .kicker{margin:0 0 2px;font-size:.88rem;line-height:1.35}
+header.top h1{margin:0 auto;font-size:clamp(1.6rem,5.4vw,2.3rem);line-height:1.15;text-wrap:balance}
+header.top .sous{margin:8px auto 0;font-size:1rem;line-height:1.5;max-width:56ch;text-wrap:balance!important}
+@media (min-width:700px){header.top .logo{width:88px;height:88px}}
+@media (max-width:700px){header.top .top-in{padding-top:62px}}
 </style>
 </head>
 <body>
