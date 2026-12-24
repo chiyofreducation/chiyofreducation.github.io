@@ -967,13 +967,13 @@ p.dit:not(.fb):not(.bravo)::after,div.q-t.dit::after{content:"";display:inline-b
 p.dit:not(.fb):not(.bravo),div.q-t.dit{padding-right:1.4em;text-wrap:pretty}
 .ex p.dit:not(.consigne):not(.fb),.ex div.q-t.dit{text-wrap:balance}
 .parle::after{opacity:1!important}</style>
-<style id="entete-2026-12">body:not(:has(#intro[hidden])) header.top .top-in{flex-direction:row;align-items:center;text-align:left;gap:14px;padding:70px 20px 14px}
-body:not(:has(#intro[hidden])) header.top .logo{width:60px;height:60px;flex:none}
-body:not(:has(#intro[hidden])) header.top .kicker{margin:0;font-size:.85rem;line-height:1.35}
-body:not(:has(#intro[hidden])) header.top h1{margin:2px 0 0;font-size:clamp(1.45rem,4.6vw,2.1rem);line-height:1.15}
-body:not(:has(#intro[hidden])) header.top .lien-yt{margin-top:10px}
-@media (min-width:700px){body:not(:has(#intro[hidden])) header.top .logo{width:76px;height:76px}body:not(:has(#intro[hidden])) header.top .top-in{gap:18px}}
-@media (max-width:520px){body:not(:has(#intro[hidden])) header.top .top-in{align-items:flex-start}}
+<style id="entete-2026-12">
+/* Activités (Clara, 24 décembre) : pas de logo, titre et lien vidéo centrés */
+header.top .logo{display:none!important}
+body:not(:has(#intro[hidden])) header.top .top-in{flex-direction:column;align-items:center;text-align:center;gap:0;padding:68px 20px 10px}
+body:not(:has(#intro[hidden])) header.top .kicker{margin:0;font-size:.9rem;line-height:1.35}
+body:not(:has(#intro[hidden])) header.top h1{margin:4px auto 0;font-size:clamp(1.55rem,5.4vw,2.2rem);line-height:1.15;text-wrap:balance}
+body:not(:has(#intro[hidden])) header.top .lien-yt{margin:12px auto 0}
 </style>
 <style id="unis-2026-12">
 /* Couleurs unies (Clara, 24 décembre) : numérotation et bouton Écouter ; pas d'icône d'écoute sur un texte vide */
