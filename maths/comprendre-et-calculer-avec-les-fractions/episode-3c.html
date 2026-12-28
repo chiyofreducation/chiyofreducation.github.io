@@ -2019,6 +2019,7 @@ questionEnCours = sec => {
 
 /* ---------- Suite d'étapes : pastilles, « Question n sur N », bouton pour continuer ---------- */
 function suite(secIdx, box, etapes, opts = {}) {
+  const gardee = box.querySelector(".consigne"); if (gardee) box.before(gardee);   // la consigne survit à « Recommencer » (28/12)
   box.innerHTML = "";
   const pastilles = el("div", "pastilles"); pastilles.setAttribute("role", "group"); pastilles.setAttribute("aria-label", "Questions de l’exercice : touche une question faite pour la revoir");
   const ps = etapes.map((_, i) => { const p = el("button", "pastille", String(i + 1)); p.type = "button"; p.disabled = true; p.setAttribute("aria-label", "Revoir la question " + (i + 1)); p.onclick = () => revoir(i); pastilles.append(p); return p; });
