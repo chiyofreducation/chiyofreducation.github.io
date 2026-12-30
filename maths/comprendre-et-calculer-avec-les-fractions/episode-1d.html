@@ -1428,6 +1428,8 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
 .w.on:has(.frac){background:none;box-shadow:none}.w.on>.frac,.w.on>.calc>.frac{background:var(--surligne);border-radius:6px;box-shadow:0 0 0 2px var(--surligne)}
 .tuiles:has(.tuile:nth-child(5)){gap:10px 6px}.tuiles:has(.tuile:nth-child(5)) .tuile{min-width:44px}
 .btn{text-wrap:balance}
+
+.lig.coup.dit{font-size:1.15rem;white-space:normal}.pastille{position:relative;z-index:1}.pastille::after{content:"";position:absolute;inset:-9px}.pastilles{gap:14px}
 </style>
 </head>
 <body>
@@ -2338,7 +2340,7 @@ const NOMS_P = { 1: "un", 2: "demi", 3: "tiers", 4: "quart", 5: "cinquième", 6:
 const nomFrac = (a, b) => { if (a === "?" || b === "?") return (a === "?" ? "nombre à trouver" : a) + " sur " + (b === "?" ? "nombre à trouver" : b); const p = NOMS_P[b] || b + "e"; return (NOMS_N[a] || a) + " " + p + (a > 1 && !/s$/.test(p) ? "s" : ""); };
 
 /* Tout « a/b » d'un texte affiché devient une fraction posée ; un calcul ne se coupe pas */
-const RXF = /(\d+|\?)\/(\d+|\?)/, RXC = /((?:\d+|\?)(?:\/(?:\d+|\?))?(?:[ \u00a0][=<>+−×÷…][ \u00a0](?:\d+|\?|…)(?:\/(?:\d+|\?))?)*[.,]?)/;
+const RXF = /(\d+|\?)\/(\d+|\?)/, RXC = /((?:\d+(?:,\d+)?|\?)(?:\/(?:\d+|\?))?(?:[ \u00a0][=<>+−×÷…][ \u00a0](?:\d+(?:,\d+)?|\?|…)(?:\/(?:\d+|\?))?)*[.,]?)/;
 function fracEl(a, b) { const f = el("span", "frac"); f.setAttribute("role", "img"); f.setAttribute("aria-label", nomFrac(a, b)); const s = el("span", "frac-sl", "/"); f.append(el("span", "fn", a), s, el("span", "fd", b)); return f; }
 function fracify(root) {
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), ns = [];
@@ -2443,7 +2445,7 @@ function build1() {
 
 /* ---------- Choisir : { v, l: ligne avec « ? », o: [bonne, autres], fixe, ok, ko, fin, w: points } ---------- */
 const choisirF = it => (zone, fini) => {
-  const qe = consigneQ(it, zone); if (it.v) zone.append(visuel(it.v)); const ai = it.aide ? ligneM(it.aide, "coup") : null; if (ai) zone.append(ai); let l = it.l ? ligneM(it.l) : null; if (l) { if (it.muet) l.onclick = null; zone.append(l); }
+  const qe = consigneQ(it, zone); const vv = it.v ? visuel(it.v) : null; if (vv) zone.append(vv); const ai = it.aide ? ligneM(it.aide, "coup") : null; if (ai) zone.append(ai); let l = it.l ? ligneM(it.l) : null; if (l) { if (it.muet) l.onclick = null; zone.append(l); }
   const w = it.w || 1; zone.__poids = w;
   const grille = el("div", "opts" + (it.o.length === 2 ? " duo-opts" : it.o.every(o => o.length < 6) ? " trio" : "")), fb = el("p", "fb"); fb.setAttribute("aria-live", "polite"); zone.append(grille, fb);
   const max = it.o.length > 2 ? 2 : 1, bon = it.o[0]; let essais = 0, fait = false;
@@ -2451,7 +2453,7 @@ const choisirF = it => (zone, fini) => {
     const b = el("button", "opt"); b.type = "button"; b._bon = o === bon; b._tx = texteM("opt-t", o); const sp = el("span", "opt-t"); sp.append(...b._tx.childNodes); b._tx = sp; b.append(sp); decouperTot(sp); grille.append(b);
     b.onclick = () => { if (fait) return; const ok = { t: insec(it.ok), k: "" };
       const clore = () => { fait = true; bs.forEach(x => { x.disabled = true; if (x._bon) x.classList.add("right"); else if (x !== b) x.classList.add("faded"); }); if (it.fin) { const n = ligneM(it.fin, "juste", true); n._fin = true; n.onclick = () => fb.onclick && fb.onclick();   // l'égalité finale relit la correction
-      l.replaceWith(n); l = n; } if (it.va) { const d = visuel(it.va); d.classList.add("illustre"); (l || ai || grille).after(d); } };
+      l.replaceWith(n); l = n; } if (it.va) { if (vv && it.va.dr) vv.remove(); const d = visuel(it.va); d.classList.add("illustre"); (l || ai || grille).after(d); } };
       if (b._bon) { clore(); feedback(fb, true, [OK1(essais), ok]); fini(essais ? w / 2 : w); return; }
       b.classList.add("wrong"); b.disabled = true; essais++;
       if (essais < max) { feedback(fb, false, PAS((it.ko || {})[o])); return; }
