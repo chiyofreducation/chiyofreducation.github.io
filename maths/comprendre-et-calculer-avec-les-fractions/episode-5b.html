@@ -1434,6 +1434,16 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
 .aide-q{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:0 auto 14px;padding:8px 14px;border-radius:14px;background:var(--chip,rgba(130,80,223,.08));width:fit-content;max-width:100%}.aide-q .lig.coup,.aide-q .vis{margin:0}.aide-n{font-weight:800;color:var(--gold-ink,var(--gold));font-size:1rem}
 .vis-div{display:flex;justify-content:center}.vis-div svg{width:auto;height:auto;max-width:100%}.aide-q .vis-div svg{max-height:110px}.po-t{font:700 26px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle}.po-r{fill:var(--muted)}.po-g{text-anchor:start}.po-q{fill:var(--num,#1f5fa8)}:root[data-theme=dark] .po-q{fill:#9cc4ff}.po-l{fill:none;stroke:var(--ink);stroke-width:2.5}
 .grp{display:inline-flex;align-items:center;gap:4px 8px;white-space:nowrap}.grp.libre{display:contents}.lig.cases.phrase{font-size:1.2rem}.lig.cases.long{font-size:1.45rem}@media (max-width:345px){.lig.cases.long{font-size:1.3rem}}.grp{max-width:100%}.kase:has(.frac){height:auto;padding:6px 4px;line-height:1.1}.kase .frac .fn,.kase .frac .fd{padding:1px 2px}.ar{fill:none;stroke:var(--ink);stroke-width:1.4}.ar1{fill:#4f86d9;fill-opacity:.3}.ar2{fill:#4f86d9}</style>
+<style id="etapes">
+.etape-t{font-weight:800;color:var(--ink);font-size:1.02rem;margin:14px 0 10px;text-wrap:balance}
+.verdict{margin:0 0 10px;font-weight:800}
+.verdict.oui{color:var(--ok)}
+.verdict.non{color:var(--ink)}
+.verdict.non::before,.verdict.oui::before{display:inline-block;margin-right:8px;font-weight:900}
+.verdict.oui::before{content:"✓"}
+.verdict.non::before{content:"→";color:var(--gold)}
+.verdict .opt-t{display:inline-block}
+</style>
 </head>
 <body>
 <header class="top">
@@ -2455,24 +2465,27 @@ const texteM = (cl, t) => { const p = el("p", cl); insec(t).split(RXC).forEach((
 const consigneQ = (it, zone) => { if (!it.q) return null; const q = el("p", "q-t"); insec(it.q).split("**").forEach((x, i) => q.append(i % 2 ? el("span", "mot-cle", x) : x)); decouperTot(q); parlant(q, [{ k: "", c: q }]); zone.append(q); return q; };
 
 /* ---------- 1. Je regarde : { v0, btn, v (après le geste), q: [question, a, b], v2 (après la réponse), l: égalité, c: constat } ---------- */
+const BONS = [1, 2, 1];   // pour chaque étape : place de la bonne réponse (1 ou 2)
 function build1() {
   suite(0, $("#b1"), [(zone, fini) => {
     let i = 0, vis = visuel(A.gestes[0].v0); zone.append(vis);
     const res = el("div", "geste"), b = el("button", "btn"), duo = el("div", "duo"); b.type = "button"; duo.hidden = true; res.setAttribute("aria-live", "polite"); zone.append(res, b, duo);
+    const but = el("p", "etape-t"), cons = $("#b1").closest(".ex").querySelector(".consigne"); if (cons) cons.hidden = false; but.hidden = true; vis.before(but);   // l'action en cours reste affichée à la place de « Suis les étapes. »
     const met = v => { const n = visuel(v); vis.replaceWith(n); vis = n; };
     const cadre = bas => requestAnimationFrame(() => { const barre = $("#progress"), haut = (barre && getComputedStyle(barre).position === "sticky" ? barre.offsetHeight : 0) + 10, a = vis.getBoundingClientRect(), z = bas.getBoundingClientRect(); let d = 0; if (z.bottom + 14 > innerHeight) d = z.bottom + 14 - innerHeight; if (a.top - d < haut) d = a.top - haut; if (Math.abs(d) > 1) scrollBy({ top: d, behavior: doux }); });
     zone.__items = () => [...[...res.children], ...(duo.hidden ? [] : [...duo.children].map(x => x._tx))].map(x => ({ k: "", c: x }));
     const poser = () => { b.textContent = insec(A.gestes[i].btn); b.hidden = false; };
-    const constat = g => {
+    const constat = (g, x, bon) => {
       duo.hidden = true; if (g.v2) met(g.v2); const l = ligneM(g.l, "res"), c = dirable(texteM("dit-geste", g.c));
-      res.replaceChildren(l, c); dire([{ k: "", c: l }, { k: "", c: c }]); i++;
+      const juste = x === bon, pareil = cleDe(bon._tx.textContent) === cleDe(l.textContent), ver = el("p", "verdict " + (juste ? "oui" : "non")), mot = el("span", null, juste ? "Bonne réponse !" : "Voici la bonne réponse :"), sol = bon._tx; ver.append(mot); if (!juste && !pareil) ver.append(" ", sol);
+      res.replaceChildren(ver, l, c); dire([{ k: juste ? "p_bonne" : "p_voici", c: mot }, ...(juste || pareil ? [] : [{ k: "", c: sol }]), { k: "", c: l }, { k: "", c: c }]); i++;
       if (i < A.gestes.length) { poser(); b.focus({ preventScroll: true }); cadre(b); }
       else { b.hidden = true; fini(0); setTimeout(() => { const s = zone.closest(".ex").querySelector(".suite-btn"); if (s) cadre(s); }, 60); }
     };
-    b.onclick = () => { const g = A.gestes[i]; b.hidden = true; met(g.v); const q = dirable(texteM("dit-geste", g.q[0])); res.replaceChildren(q); dire([{ k: "", c: q }]);
-      duo.replaceChildren(...g.q.slice(1).map(t => { const x = el("button", "btn alt"); x.type = "button"; x.append(x._tx = el("span", "opt-t", insec(t))); decouperTot(x._tx); x.onclick = () => constat(g); return x; }));
+    b.onclick = () => { const k = i, g = A.gestes[i]; b.hidden = true; if (cons) cons.hidden = true; but.textContent = insec(g.btn); but.hidden = false; met(g.v); const q = dirable(texteM("dit-geste", g.q[0])); res.replaceChildren(q); dire([{ k: "", c: q }]);
+      duo.replaceChildren(...g.q.slice(1).map(t => { const x = el("button", "btn alt"); x.type = "button"; x.append(x._tx = el("span", "opt-t", insec(t))); decouperTot(x._tx); x.onclick = () => constat(g, x, duo.children[(BONS[k] || 1) - 1]); return x; }));
       duo.hidden = false; duo.firstChild.focus({ preventScroll: true }); cadre(duo); };
-    poser(); zone.__bon = () => b.hidden ? duo.firstChild : b;
+    poser(); zone.__bon = () => b.hidden ? duo.children[(BONS[i] || 1) - 1] : b;
   }], { dernier: "Voir la règle" });
 }
 
