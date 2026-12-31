@@ -36,6 +36,7 @@ h1{margin:0}
 main{max-width:960px;margin:0 auto;padding:8px 20px 56px}
 h2.sec{font-size:1.3rem;margin:26px 0 14px;letter-spacing:-.01em}
 .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+@media (max-width:640px){.grille{grid-template-columns:minmax(0,1fr)}}
 .carte{background:var(--carte);border:1px solid var(--line);border-radius:14px;box-shadow:var(--ombre);padding:22px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
 a.go:hover{background:var(--btn-survol)}
 a.carte:focus-visible{outline:2px solid var(--bleu);outline-offset:3px}

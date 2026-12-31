@@ -219,9 +219,9 @@ input[type=text]:focus{border-color:var(--bleu);box-shadow:0 0 0 3px color-mix(i
 @media (max-width:640px){
 .niveaux{gap:6px}
 .niveaux button{flex:1 1 44px;min-width:44px;padding:8px 2px;font-size:.92rem}
-.grille.compacte{gap:14px}
-.grille.compacte .carte{display:grid;grid-template-columns:128px 1fr;column-gap:14px;row-gap:6px;align-items:start;padding:20px 14px 16px}
-.grille.compacte .vign{grid-column:1;grid-row:1/3;width:128px;height:72px;margin:0;border-radius:12px;object-fit:cover}
+.grille.compacte{gap:14px;grid-template-columns:minmax(0,1fr)}
+.grille.compacte .carte{display:grid;grid-template-columns:minmax(80px,128px) minmax(min-content,1fr);column-gap:14px;row-gap:6px;align-items:start;padding:20px 14px 16px}
+.grille.compacte .vign{grid-column:1;grid-row:1/3;width:100%;height:auto;aspect-ratio:16/9;margin:0;border-radius:12px;object-fit:cover}
 .grille.compacte .tag{grid-column:2;grid-row:1;justify-self:start;font-size:.75rem;padding:3px 9px}
 .grille.compacte h3{grid-column:2;grid-row:2;font-size:1.08rem;line-height:1.25}
 .grille.compacte .carte>p{grid-column:1/-1;margin:2px 0 0;font-size:1rem;line-height:1.4}
