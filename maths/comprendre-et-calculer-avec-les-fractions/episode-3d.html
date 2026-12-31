@@ -1398,7 +1398,7 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
 .frac .fn{color:var(--c-num);padding:0 .14em}.frac .fd{align-self:stretch;text-align:center;border-top:.1em solid currentColor;padding:0 .14em;margin-top:.03em}.frac-sl{position:absolute;opacity:0;font-size:1px}
 .frac{position:relative}.calc{white-space:nowrap}.opt .frac{font-size:1.2em}.opt-t{white-space:normal}.right .frac .fn,.btn .frac .fn{color:inherit}
 .vis{margin:8px auto 14px;max-width:480px}.vis svg{display:block;width:100%;height:auto;overflow:visible}
-.vis-l{display:grid;grid-template-columns:2.4em minmax(0,1fr);align-items:center;gap:6px;margin:0 0 6px}.vis-l .vis{margin:0;max-width:none}.vis-f{font-size:1.35rem;text-align:center}
+.vis-l{display:grid;grid-template-columns:2.4em minmax(0,1fr);align-items:center;gap:6px;margin:0 0 6px}.vis-l .vis{margin:0;max-width:none}.vis-f{font-size:1.35rem;text-align:center}.lies .vis-l{grid-template-columns:5.3em minmax(0,1fr);gap:10px}.lies .vis-f{font-size:1.2rem;text-align:left;white-space:nowrap}
 .bp{fill:var(--c-vide);stroke:var(--c-bord);stroke-width:2.2}.bp.pris,.bp.sel{fill:var(--c-part)}.bp.pris2{fill:var(--c-part2)}.bp.enl{fill:color-mix(in srgb,var(--c-part) 28%,var(--c-vide))}.bp-enl{stroke:var(--ko);stroke-width:4;stroke-linecap:round}
 .bp-coupe{stroke:var(--c-bord);stroke-width:1.8;stroke-dasharray:4 4}.bp-num{font:800 20px Nunito,sans-serif;text-anchor:middle;fill:var(--ink)}.bp-num.sur{fill:#fff;paint-order:stroke;stroke:#1e2a4a;stroke-width:4px;stroke-linejoin:round}
 .bp[role=button]{cursor:pointer}.vis [role=button]:focus{outline:none}.bp:focus-visible{stroke:var(--gold);stroke-width:5}
@@ -1430,6 +1430,9 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
 .btn{text-wrap:balance}
 
 .lig.coup.dit{font-size:1.15rem;white-space:normal}.pastille{position:relative;z-index:1}.pastille::after{content:"";position:absolute;inset:-9px}.pastilles{gap:14px}
+
+.aide-q{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px;margin:0 auto 14px;padding:8px 14px;border-radius:14px;background:var(--chip,rgba(130,80,223,.08));width:fit-content;max-width:100%}.aide-q .lig.coup,.aide-q .vis{margin:0}.aide-n{font-weight:800;color:var(--gold-ink,var(--gold));font-size:1rem}
+.vis-div{display:flex;justify-content:center}.vis-div svg{width:auto;height:auto;max-width:100%}.aide-q .vis-div svg{max-height:110px}.po-t{font:700 26px Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle}.po-r{fill:var(--muted)}.po-g{text-anchor:start}.po-q{fill:var(--num,#1f5fa8)}:root[data-theme=dark] .po-q{fill:#9cc4ff}.po-l{fill:none;stroke:var(--ink);stroke-width:2.5}
 </style>
 </head>
 <body>
@@ -2406,10 +2409,25 @@ function altDe(o) {
   const k = (o.k || 0) + (o.k2 || 0);
   return (o.u > 1 ? o.u + " bandes, chacune partagée" : "Bande partagée") + ` en ${pl(o.n, "part")}, ` + (k ? `${pl(k, "part")} ${k > 1 ? "coloriées" : "coloriée"}` + (o.moins ? `, ${o.moins} à enlever` : "") : "aucune coloriée") + (o.coupe ? `, chaque part coupée en ${o.coupe}` : "") + ".";
 }
+/* division posée { div: [a, b], e: nombre de moments montrés } : quotient entier et reste, puis virgule et 0 abaissé, puis chiffre et reste… */
+function posee(o) {
+  const [a, b] = o.div, L = [], A0 = String(a); let r = a, q = "", col = A0.length - 1, n = 0; const max = o.e == null ? 99 : o.e;
+  if (n < max) { q = String(Math.floor(r / b)); r %= b; L.push([String(r), col]); n++; }
+  while (r && n < max && q.length < 6) { if (!q.includes(",")) q += ","; col++; r *= 10; L[L.length - 1] = [String(r), col]; n++; if (n < max) { q += Math.floor(r / b); r %= b; L.push([String(r), col]); n++; } }
+  const W = 24, H = 34, x0 = 12, nb = Math.max(col + 1, A0.length + 1), xs = x0 + nb * W + 6, g = S_("g", { class: "posee" }), T = (t, x, y, c) => g.append(S_("text", { x, y, class: "po-t " + (c || "") }, t));
+  [...A0].forEach((d, i) => T(d, x0 + i * W + W / 2, 28));
+  L.forEach(([t, c], j) => [...t].forEach((d, i) => T(d, x0 + (c - t.length + 1 + i) * W + W / 2, 28 + (j + 1) * H, "po-r")));
+  T(String(b), xs + 14, 28, "po-g"); T(q || "?", xs + 14, 28 + H + 2, "po-g po-q");
+  const h = 28 + Math.max(1, L.length) * H + 12, w = xs + 14 + Math.max(4, q.length + 1) * 17;
+  g.append(S_("path", { d: `M${xs} 6V${h - 2}M${xs} ${28 + 9}H${w}`, class: "po-l" }));
+  const s = S_("svg", { viewBox: `0 0 ${w + 8} ${h}`, width: w + 8, role: "img", "aria-label": `Division posée de ${a} par ${b}` + (q ? `. Quotient : ${q}. Reste : ${L.length ? L[L.length - 1][0] : a}.` : ".") });
+  s.append(g); const d = el("div", "vis vis-div"); d.append(s); return d;
+}
 function visuel(o, touch) {
   const d = el("div", "vis"); if (!o) { d.hidden = true; return d; }
   if (o.calc) { const l = ligneM(o.calc, "depart"); d.append(l); if (o.sous) d.append(visuel(o.sous)); return d; }
-  if (o.duo) { d.classList.add("vis-duo"); o.duo.forEach(x => { const l = el("div", "vis-l"); l.append(el("span", "vis-f", x.lab || (x.k + "/" + x.n)), visuel(x)); d.append(l); }); return d; }
+  if (o.div) return posee(o);
+  if (o.duo) { d.classList.add("vis-duo"); if (o.duo.some(x => /=/.test(x.lab || ""))) d.classList.add("lies"); o.duo.forEach(x => { const l = el("div", "vis-l"); l.append(el("span", "vis-f", x.lab || (x.k + "/" + x.n)), visuel(x)); d.append(l); }); return d; }
   const [g, H] = o.dr ? droite(o, touch) : o.t ? etoiles(o) : o.d ? disque(o) : bandes(o, touch);
   const s = S_("svg", { viewBox: `0 0 320 ${H}`, role: touch ? "group" : "img", "aria-label": altDe(o) }); s.append(g); d.append(s); return d;
 }
@@ -2445,7 +2463,7 @@ function build1() {
 
 /* ---------- Choisir : { v, l: ligne avec « ? », o: [bonne, autres], fixe, ok, ko, fin, w: points } ---------- */
 const choisirF = it => (zone, fini) => {
-  const qe = consigneQ(it, zone); const vv = it.v ? visuel(it.v) : null; if (vv) zone.append(vv); const ai = it.aide ? ligneM(it.aide, "coup") : null; if (ai) zone.append(ai); let l = it.l ? ligneM(it.l) : null; if (l) { if (it.muet) l.onclick = null; zone.append(l); }
+  const qe = consigneQ(it, zone); const vv = it.v ? visuel(it.v) : null; if (vv) zone.append(vv); const ai = typeof it.aide === "string" ? ligneM(it.aide, "coup") : null, av = it.aide && !ai ? visuel(it.aide) : null; let l = it.l ? ligneM(it.l) : null; if (l) { if (it.muet) l.onclick = null; zone.append(l); } let ab = null; if (ai || av) { ab = el("div", "aide-q"); ab.append(el("span", "aide-n", "Aide"), ai || av); zone.append(ab); }
   const w = it.w || 1; zone.__poids = w;
   const grille = el("div", "opts" + (it.o.length === 2 ? " duo-opts" : it.o.every(o => o.length < 6) ? " trio" : "")), fb = el("p", "fb"); fb.setAttribute("aria-live", "polite"); zone.append(grille, fb);
   const max = it.o.length > 2 ? 2 : 1, bon = it.o[0]; let essais = 0, fait = false;
@@ -2453,7 +2471,7 @@ const choisirF = it => (zone, fini) => {
     const b = el("button", "opt"); b.type = "button"; b._bon = o === bon; b._tx = texteM("opt-t", o); const sp = el("span", "opt-t"); sp.append(...b._tx.childNodes); b._tx = sp; b.append(sp); decouperTot(sp); grille.append(b);
     b.onclick = () => { if (fait) return; const ok = { t: insec(it.ok), k: "" };
       const clore = () => { fait = true; bs.forEach(x => { x.disabled = true; if (x._bon) x.classList.add("right"); else if (x !== b) x.classList.add("faded"); }); if (it.fin) { const n = ligneM(it.fin, "juste", true); n._fin = true; n.onclick = () => fb.onclick && fb.onclick();   // l'égalité finale relit la correction
-      l.replaceWith(n); l = n; } if (it.va) { if (vv && it.va.dr) vv.remove(); const d = visuel(it.va); d.classList.add("illustre"); (l || ai || grille).after(d); } };
+      l.replaceWith(n); l = n; } if (it.va) { if (vv && it.va.dr) vv.remove(); if (av) ab.remove(); const d = visuel(it.va); d.classList.add("illustre"); (l || ab || grille).after(d); } };
       if (b._bon) { clore(); feedback(fb, true, [OK1(essais), ok]); fini(essais ? w / 2 : w); return; }
       b.classList.add("wrong"); b.disabled = true; essais++;
       if (essais < max) { feedback(fb, false, PAS((it.ko || {})[o])); return; }
@@ -2479,7 +2497,7 @@ const completerF = it => (zone, fini) => {
   const vf = verif(), fb = el("p", "fb"); fb.setAttribute("aria-live", "polite"); zone.append(lig, tu, vf, fb);
   function maj() { cs.forEach((c, i) => { c.textContent = c._v || "?"; c.classList.toggle("act", !fait && i === act); if (!fait) c.classList.remove("wrong"); c.setAttribute("aria-label", c._v ? "Case " + (i + 1) + " : " + (NOMSIG[c._v] || c._v) + ", toucher pour changer" : "Case " + (i + 1) + ", vide"); }); vf.disabled = cs.some(c => !c._v); }
   vf.onclick = () => { if (fait) return; const f = cs.filter((c, i) => c._v !== String(it.bons[i])), ok = { t: insec(it.ok), k: "" };
-    const clore = () => { fait = true; cs.forEach((c, i) => { c._v = String(it.bons[i]); }); maj(); cs.forEach(c => { c.disabled = true; c.classList.add("right"); }); ts.forEach(t => { t.disabled = true; }); tu.hidden = true; vf.hidden = true; };
+    const clore = () => { fait = true; cs.forEach((c, i) => { c._v = String(it.bons[i]); }); maj(); cs.forEach(c => { c.disabled = true; c.classList.add("right"); }); ts.forEach(t => { t.disabled = true; }); tu.hidden = true; vf.hidden = true; if (it.va) { const d = visuel(it.va); d.classList.add("illustre"); lig.after(d); } };
     if (!f.length) { clore(); feedback(fb, true, [OK1(essais), ok]); fini(essais ? w / 2 : w); return; }
     if (!essais++) { f.forEach(c => { c._v = ""; }); act = cs.indexOf(f[0]); maj(); f.forEach(c => c.classList.add("wrong")); feedback(fb, false, PAS(it.ko)); ts[0].focus({ preventScroll: true }); return; }
     clore(); feedback(fb, false, [{ t: "Voici la bonne réponse :", k: "p_voici" }, ok]); fini(0); };
