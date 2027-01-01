@@ -1449,7 +1449,7 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
 .po-res{fill:var(--c-num)}.po-ret{font-size:18px;fill:var(--gold)}.vis-div svg{max-height:135px}
 .po-zero{fill:var(--c-part2,#c2410c)}.po-b{font-size:14px}.vis-div:has(.posee) svg{max-height:200px}
 .tuiles:has(>:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,8.5rem));justify-content:center}.tuiles:has(>:nth-child(4):last-child)>*{width:100%}
-@media(max-width:380px){.cases:not(.quatre){gap:10px 5px}.cases:not(.quatre) .kase{min-width:2.3em}}
+@media(max-width:380px){.cases:not(.quatre){gap:10px 5px}.cases:not(.quatre) .kase{min-width:2.3em}.cases:has(.kase~.kase):not(.quatre) .kase{min-width:1.95em;padding-inline:.2em}}
 #a-refaire ul{list-style:none;padding:0}#a-refaire a{display:block;padding:10px 0;color:var(--gold-ink);font-weight:700}h1 sup{font-size:.6em}
 </style>
 </head>
@@ -2429,13 +2429,13 @@ function altDe(o) {
   return (o.u > 1 ? o.u + " bandes, chacune partagée" : "Bande partagée") + ` en ${pl(o.n, "part")}, ` + (k ? `${pl(k, "part")} ${k > 1 ? "coloriées" : "coloriée"}` + (o.moins ? `, ${o.moins} à enlever` : "") : "aucune coloriée") + (o.coupe ? `, chaque part coupée en ${o.coupe}` : "") + ".";
 }
 /* division posée { div: [a, b], e: nombre de moments montrés } : quotient entier et reste, puis virgule et 0 abaissé, puis chiffre et reste… */
-function posee(o) {
-  const [a, b] = o.div, L = [], A0 = String(a); let p = 1; while (p < A0.length && Number(A0.slice(0, p)) < b) p++; let r = Number(A0.slice(0, p)), q = "", col = p - 1, n = 0; const max = o.e == null ? 99 : o.e;
+function posee(o) {   // dividende entier ou décimal ; e : nombre de gestes montrés ; eu : division euclidienne
+  const [a, b] = o.div, L = [], A1 = String(a), A0 = A1.replace(",", ""), ip = A1.includes(",") ? A1.indexOf(",") : A0.length; let p = 1; while (p < ip && Number(A0.slice(0, p)) < b) p++; let r = Number(A0.slice(0, p)), q = "", col = p - 1, n = 0; const max = o.e == null ? 99 : o.e;
   if (n < max) { q = String(Math.floor(r / b)); r %= b; L.push([String(r), col]); n++; }
-  while (col < A0.length - 1 && n < max) { col++; r = r * 10 + Number(A0[col]); L[L.length - 1] = [String(r), col]; n++; if (n < max) { q += Math.floor(r / b); r %= b; L.push([String(r), col]); n++; } }   // on abaisse les chiffres un par un
-  while (!o.eu && r && n < max && q.length < 6) { if (!q.includes(",")) q += ","; col++; r *= 10; L[L.length - 1] = [String(r), col]; n++; if (n < max) { q += Math.floor(r / b); r %= b; L.push([String(r), col]); n++; } }
+  while (n && n < max && (col < A0.length - 1 || (!o.eu && r && q.length < 7))) { col++; if (col === ip) q += ","; r = r * 10 + Number(A0[col] || 0); L[L.length - 1] = [String(r), col]; n++; if (n < max) { q += Math.floor(r / b); r %= b; L.push([String(r), col]); n++; } }   // on abaisse les chiffres un par un, puis des zéros
   const W = 24, H = 34, x0 = 12, nb = Math.max(col + 1, A0.length + 1), xs = x0 + nb * W + 6, g = S_("g", { class: "posee" }), T = (t, x, y, c) => g.append(S_("text", { x, y, class: "po-t " + (c || "") }, t));
   [...A0].forEach((d, i) => T(d, x0 + i * W + W / 2, 28));
+  if (ip < A0.length) T(",", x0 + ip * W, 28);
   L.forEach(([t, c], j) => [...t].forEach((d, i) => T(d, x0 + (c - t.length + 1 + i) * W + W / 2, 28 + (j + 1) * H, "po-r")));
   T(String(b), xs + 14, 28, "po-g"); T(q || "?", xs + 14, 28 + H + 2, "po-g po-q");
   const h = 28 + Math.max(1, L.length) * H + 12, w = xs + 14 + Math.max(4, q.length + 1) * 17;
@@ -2524,16 +2524,16 @@ const placerN = it => (zone, fini) => {
 
 /* { pose: [a, b], op: "+", "−" ou "×", m: nombre de chiffres du résultat montrés (vide = 0), brut: sans les zéros ajoutés, l: lignes montrées (× deux chiffres) } */
 function n_operation(o) {
-  const [a, b] = o.pose, op = o.op || "+", dec = t => (t.split(",")[1] || "").length, X2 = op === "×", D = X2 ? dec(a) : Math.max(dec(a), dec(b)), pl = X2 ? 0 : D, ent = (t, d) => Number(t.replace(",", "")) * 10 ** (d - dec(t)), A = ent(a, D), B = X2 ? Number(b) : ent(b, D);
-  const ch = (v, d) => String(v).padStart(d + 1, "0"), sA = ch(A, D), sB = X2 ? b : ch(B, D), long = X2 && b.length > 1, res = ch(op === "+" ? A + B : op === "−" ? A - B : A * B, D), m = o.vide ? 0 : o.m ?? res.length, haut = {}, bas = {}; let c = 0;
+  const [a, b] = o.pose, op = o.op || "+", dec = t => (t.split(",")[1] || "").length, X2 = op === "×", D = X2 ? dec(a) + dec(b) : Math.max(dec(a), dec(b)), pl = X2 ? 0 : D, ent = (t, d) => Number(t.replace(",", "")) * 10 ** (d - dec(t)), nu = t => t.replace(",", ""), A = X2 ? Number(nu(a)) : ent(a, D), B = X2 ? Number(nu(b)) : ent(b, D);
+  const ch = (v, d) => String(v).padStart(d + 1, "0"), sA = X2 ? nu(a) : ch(A, D), sB = X2 ? nu(b) : ch(B, D), long = X2 && B > 9, res = ch(op === "+" ? A + B : op === "−" ? A - B : A * B, D), m = o.vide ? 0 : o.m ?? res.length, haut = {}, bas = {}; let c = 0;
   if (!long) for (let i = 0; i < sA.length; i++) { const x = +sA.at(-1 - i), y = X2 ? 0 : +(sB.at(-1 - i) || 0); if (op === "−") { const e = x < y + c; if (e && i < m) { haut[i] = 1; bas[i + 1] = 1; } c = e ? 1 : 0; continue; } c = Math.floor((X2 ? x * B + c : x + y + c) / 10); if (c && i < m && i + 1 < sA.length) haut[i + 1] = c; }
   const mo = op === "−", V = D ? (mo ? 20 : X2 ? 0 : 12) : 0, n = Math.max(res.length, sA.length, sB.length), P = mo ? 34 : 26, LX = mo ? 42 : 30, X = i => LX + (n - i - .5) * P + (i < D ? V : 0), w = LX + n * P + V + 8, y0 = !mo && (Object.keys(haut).length || o.ret) ? 46 : 28, g = S_("g", { class: "posee" });
   const T = (t, x, y, k) => g.append(S_("text", { x, y, class: "po-t " + (k || "") }, t)), vx = LX + (n - D) * P + (mo ? 1 : V / 2);
   const ligne = (s, y, k, nb, vir, z0) => { [...s].forEach((d, j) => { const r = s.length - 1 - j; if (nb != null && r >= nb) return; if (r < z0) { if (!o.brut) T(d, X(r), y, "po-zero"); return; } T(d, X(r), y, k); }); if (vir) T(",", vx, y, k); };
   const H = 34, trait = y => g.append(S_("path", { d: `M6 ${y}H${w - 4}`, class: "po-l" }));
   Object.entries(haut).forEach(([i, r]) => mo ? T("1", X(+i) - 15, y0 - 4, "po-ret") : T(String(r), X(+i), 18, "po-ret")); Object.entries(bas).forEach(([i]) => +i < sA.length && T("+1", X(+i) - 17, y0 + H + 1, "po-ret po-b"));
-  ligne(sA, y0, "", null, D && !(o.brut && !dec(a)), D - dec(a)); T(op, mo ? 11 : 13, y0 + H); ligne(sB, y0 + H, "", null, !X2 && D && !(o.brut && !dec(b)), X2 ? 0 : D - dec(b)); trait(y0 + H + 11); let y = y0 + H + 40;
-  if (long) { const u = String(A * +b[1]), v = String(A * +b[0]) + "0", l = o.l ?? 3; if (l > 0) ligne(u, y, "po-r"); else T("?", X(0), y, "po-res"); y += H; if (l > 1) ligne(v, y, "po-r"); else if (l > 0) T("?", X(0), y, "po-res"); if (l > 0) { trait(y + 11); } y += 40; if (l > 2) ligne(res, y, "po-res"); else if (l > 1) T("?", X(0), y, "po-res"); }
+  ligne(sA, y0, "", null, !X2 && D && !(o.brut && !dec(a)), X2 ? 0 : D - dec(a)); if (X2) [[a, y0], [b, y0 + H]].forEach(([t, h]) => dec(t) && T(",", LX + (n - dec(t)) * P, h)); T(op, mo ? 11 : 13, y0 + H); ligne(sB, y0 + H, "", null, !X2 && D && !(o.brut && !dec(b)), X2 ? 0 : D - dec(b)); trait(y0 + H + 11); let y = y0 + H + 40;
+  if (long) { const u = String(A * (B % 10)), v = String(A * Math.floor(B / 10)) + "0", l = o.l ?? 3; if (l > 0) ligne(u, y, "po-r"); else T("?", X(0), y, "po-res"); y += H; if (l > 1) ligne(v, y, "po-r"); else if (l > 0) T("?", X(0), y, "po-res"); if (l > 0) { trait(y + 11); } y += 40; if (l > 2) ligne(res, y, "po-res", null, D); else if (l > 1) T("?", X(0), y, "po-res"); }
   else if (!m) T("?", X(0), y, "po-res"); else { ligne(res, y, "po-res", m, D && m >= D); if (m < res.length && m < n) T("?", X(m), y, "po-res"); }
   const lu = D ? res.slice(0, -D) + "," + res.slice(-D) : res, fin = long ? (o.l ?? 3) > 2 : m >= res.length, mot = { "+": ["Addition", "plus"], "−": ["Soustraction", "moins"], "×": ["Multiplication", "fois"] }[op];
   const s = S_("svg", { viewBox: `0 0 ${w} ${y + 10}`, width: w, role: "img", "aria-label": `${mot[0]} posée${D && !X2 ? ", virgule sous virgule" : ""} : ${a} ${mot[1]} ${b}` + (fin ? ` égale ${lu}.` + (Object.keys(haut).length && !mo ? " Il y a une retenue." : "") : ", résultat à trouver.") });
