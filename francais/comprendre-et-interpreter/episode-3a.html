@@ -2226,5 +2226,25 @@ $("#again").onclick = () => { arreterLecture(); reset(); window.scrollTo(0, 0); 
     [...$("#steps").children].forEach((a, k) => { a.textContent = String(k + 1); }); majBadge(); return r; };
 })();
 </script>
+<script id="suivi-js">
+/* Progression de l'élève, commune à tout le site : coche « Fait », bloc « Commence ici / Continue ici ».
+   Tout reste dans le navigateur de l'appareil ; ni note, ni réponse, ni prénom. Chargé par toutes les pages (balise avant </body>). */
+(() => {
+  const lis = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const ecris = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const chemin = location.pathname, dossier = chemin.slice(0, chemin.lastIndexOf("/") + 1), fichier = chemin.slice(dossier.length);
+  const FAIT = "chiyo-fait", DER = "chiyo-derniere";
+
+  /* ---------- Page d'une activité ---------- */
+  const fin = document.getElementById("fin");
+  if (fin && document.getElementById("exos")) {
+    ecris(DER, { d: dossier, f: fichier });
+    const noter = () => { if (fin.hidden) return; const F = lis(FAIT, {}); (F[dossier] = F[dossier] || {})[fichier] = 1; ecris(FAIT, F); };
+    new MutationObserver(noter).observe(fin, { attributes: true, attributeFilter: ["hidden"] });
+    return;
+  }
+
+})();
+</script>
 </body>
 </html>
