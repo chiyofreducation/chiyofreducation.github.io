@@ -1392,6 +1392,7 @@ p.q-t:empty,div.q-t:empty,.sorte-q:empty{display:none}
     <div class="actions">
       <button class="btn" id="pdf">Télécharger mon badge (PDF)</button>
       <button class="btn alt" id="again">Recommencer</button>
+      <a class="btn alt" id="suivante" data-n="5e" style="text-decoration:none" href="./">Retour à la liste</a>
     </div>
     <p class="err" id="pdf-err" aria-live="polite"></p>
     <p class="pdf-help" id="pdf-help" hidden>Le téléchargement n’a pas démarré ? <a id="pdf-link" target="_blank" rel="noopener">Ouvre ton badge ici</a>, puis utilise le bouton Partager ou Enregistrer de ton appareil.</p>
@@ -3120,7 +3121,8 @@ $("#again").onclick = () => { arreterLecture(); reset(); window.scrollTo(0, 0); 
   /* ---------- Page d'une activité ---------- */
   const fin = document.getElementById("fin");
   if (fin && document.getElementById("exos")) {
-    ecris(DER, { d: dossier, f: fichier });
+    const sv = document.getElementById("suivante"), h1 = document.querySelector("h1");
+    ecris(DER, { d: dossier, f: fichier, t: h1 ? h1.textContent.trim() : "", n: sv?.dataset.n || "", sf: sv?.dataset.t ? sv.getAttribute("href") : "", st: sv?.dataset.t || "" });
     const noter = () => { if (fin.hidden) return; const F = lis(FAIT, {}); (F[dossier] = F[dossier] || {})[fichier] = 1; ecris(FAIT, F); };
     new MutationObserver(noter).observe(fin, { attributes: true, attributeFilter: ["hidden"] });
     return;

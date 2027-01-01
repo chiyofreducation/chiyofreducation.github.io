@@ -257,7 +257,7 @@ header.top .logo{width:104px!important;height:104px!important;margin-bottom:4px!
 @media (max-width:640px){
 header.top .top-in{padding:10px 16px 6px!important}
 header.top .logo{width:48px!important;height:48px!important;margin:0 0 6px!important}
-header.top .kicker,header.top .sous,main>.aide,main>h2.sec{display:none!important}
+header.top .kicker,header.top .sous,main>.aide{display:none!important}main>h2.sec{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 header.top h1{font-size:1.45rem!important;line-height:1.2!important}
 .retour{font-size:0!important;line-height:0!important;gap:0!important;align-content:center;width:44px;height:44px;padding:0!important;display:grid!important;place-items:center}
 .retour::before{content:"←";font-size:1.15rem;line-height:1}
@@ -678,19 +678,19 @@ document.querySelectorAll(".grille .carte").forEach(c => {
     const i = L.findIndex(a => a.f === der), j = i < 0 ? 0 : i;
     return [...L.slice(j), ...L.slice(0, j)].find(a => !fait[a.f]);
   };
-  const bloc = (id, lbl, titre, href, lire) => {
+  const bloc = (id, lbl, titre, href, lire, btn) => {
     document.getElementById(id)?.remove();
     const s = document.createElement("section"); s.id = id; s.className = "suite-ici"; s.setAttribute("aria-label", lbl);
     const t = document.createElement("div"), p = document.createElement("p"), q = document.createElement("p");
-    p.className = "ici-lbl"; p.textContent = lbl; q.className = "ici-titre"; q.textContent = titre; t.append(p, q); s.append(t);
+    p.className = "ici-lbl"; lbl.split(/(?<=[3-6])(e)\b/).forEach((x, i) => { const y = i % 2 ? document.createElement("sup") : document.createTextNode(x); if (i % 2) y.textContent = x; p.append(y); }); q.className = "ici-titre"; q.textContent = titre; t.append(p, q); s.append(t);
     if (lire) { q.classList.add("ici-lu"); q.onclick = lire; }
-    if (href) { const a = document.createElement("a"); a.className = "go"; a.href = href; a.textContent = lbl.startsWith("Commence") ? "Commencer →" : "Continuer →"; a.setAttribute("aria-label", a.textContent.replace(" →", "") + " : " + titre); s.append(a); }
+    if (href) { const a = document.createElement("a"); a.className = "go"; a.href = href; a.textContent = btn || (lbl.startsWith("Commence") ? "Commencer →" : "Continuer →"); if (!btn) a.setAttribute("aria-label", a.textContent.replace(" →", "") + " : " + titre); s.append(a); }
     return s;
   };
   const style = document.createElement("style");
   style.textContent = `.suite-ici{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 18px;padding:14px 18px;border:2px solid var(--gold);border-radius:16px;background:var(--carte)}
 .suite-ici>div{flex:1 1 200px;min-width:0}.suite-ici p{margin:0}.ici-lbl{font-size:.9rem;font-weight:700;color:var(--gold-ink,var(--muted))}.ici-titre{font-size:1.15rem;font-weight:700;line-height:1.3;color:var(--ink);text-wrap:pretty}.ici-lu{cursor:pointer}
-.suite-ici .go{margin:0;align-self:center}
+.ici-lbl sup{font-size:.7em;line-height:0}.suite-ici .go{margin:0;align-self:center}
 .fait-ok{position:absolute;z-index:2;top:14px;left:14px;display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 8px;border-radius:999px;background:#1a7f37;color:#fff;font-size:.82rem;font-weight:700;line-height:1.35;pointer-events:none}
 .effacer-coches{display:block;margin:22px auto 0;min-height:44px;padding:8px 14px;border:0;background:none;color:var(--muted);font:inherit;font-size:.9rem;text-decoration:underline;cursor:pointer}.effacer-coches:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
 @media (max-width:640px){.suite-ici{margin-bottom:12px;padding:12px 14px}.suite-ici .go{width:100%;text-align:center}.fait-ok{top:9px;left:6px;font-size:.76rem;padding:1px 8px 1px 6px}}`;
@@ -715,8 +715,8 @@ document.querySelectorAll(".grille .carte").forEach(c => {
       if (filtre === "Tout") { const d = L.find(a => a.f === ici); V = d ? L.filter(a => a.n === d.n) : []; }   // sans classe choisie : celle de la dernière activité ouverte
       if (V.length) {
         const a = prochaine(V, fait, ici), deja = V.some(x => fait[x.f] || x.f === ici);
-        grille.before(a ? bloc("ici", deja ? "Continue ici" : "Commence ici", a.t, a.f, lecture(a)) : bloc("ici", "Bravo !", "Tu as terminé toutes ces activités."));
-      }
+        grille.before(a ? bloc("ici", deja ? "Continue ici" : "Commence ici", a.t, a.f, lecture(a)) : bloc("ici", "Bravo\u00a0!", "Tu as terminé toutes ces activités.", "../", null, dossier.split("/").length > 3 ? "Autre compétence →" : "Autre matière →"));
+      } else if (filtre === "Tout") grille.before(bloc("ici", "Par où commencer\u00a0?", "Choisis ta classe."));
       document.getElementById("effacer-coches")?.remove();
       if (Object.keys(fait).length) {
         const e = document.createElement("button"); e.type = "button"; e.id = "effacer-coches"; e.className = "effacer-coches"; e.textContent = "Effacer mes coches";
@@ -734,11 +734,12 @@ document.querySelectorAll(".grille .carte").forEach(c => {
   if (dossier === "/" && sec) {
     const maj = () => {
       document.getElementById("ici")?.remove();
-      const der = lis(DER, {}), T = lis(LISTES, {})[der.d]; if (!T) return;
-      const L = T.map(([f, t, n]) => ({ f, t, n })), d = L.find(a => a.f === der.f); if (!d) return;
-      const a = prochaine(L.filter(x => x.n === d.n), lis(FAIT, {})[der.d] || {}, der.f);
+      const der = lis(DER, {}), F = lis(FAIT, {})[der.d] || {}, T = lis(LISTES, {})[der.d]; if (!der.d) return;
+      const L = (T || []).map(([f, t, n]) => ({ f, t, n })), d = L.find(a => a.f === der.f);
+      const a = d ? prochaine(L.filter(x => x.n === d.n), F, der.f)
+        : !F[der.f] ? der.t && { f: der.f, t: der.t, n: der.n } : der.sf && !F[der.sf] ? { f: der.sf, t: der.st, n: der.n } : null;   // liste jamais ouverte (arrivée par un lien direct)
       const mat = { francais: "Français ", maths: "Maths ", "histoire-6e": "Histoire " }[der.d.split("/")[1]] || "";
-      if (a) { const s = bloc("ici", "Continue ici · " + mat + (a.n || "6e"), a.t, der.d + a.f); s.style.marginTop = "14px"; sec.before(s); }
+      if (a) { const s = bloc("ici", "Continue ici · " + mat + (a.n || "6e"), a.t, der.d + a.f); (document.querySelector("main > .aide") || sec).before(s); }
     };
     addEventListener("pageshow", e => { if (e.persisted) maj(); });
     maj();
